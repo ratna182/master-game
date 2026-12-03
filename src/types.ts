@@ -16,6 +16,11 @@ export enum ItemType {
   Cherry = "cherry",
   Orange = "orange",
   Pineapple = "pineapple",
+  Grape = "grape",
+  Peach = "peach",
+  Daisy = "daisy",
+  Sunflower = "sunflower",
+  Tulip = "tulip",
 }
 
 export interface ItemData {

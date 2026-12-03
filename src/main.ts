@@ -9,7 +9,7 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   const config: GameConfig = {
-    spawnInterval: 800,
+    spawnInterval: 650,
     minSpeed: 150,
     maxSpeed: 300,
     minSpawnY: 0,
@@ -26,6 +26,11 @@ document.addEventListener("DOMContentLoaded", () => {
       cherry: 5,
       orange: 15,
       pineapple: 25,
+      grape: 12,
+      peach: 18,
+      daisy: 8,
+      sunflower: 15,
+      tulip: 20,
     },
     colors: {
       apple: 0xff0000,
@@ -33,6 +38,11 @@ document.addEventListener("DOMContentLoaded", () => {
       cherry: 0xff1493,
       orange: 0xffa500,
       pineapple: 0xffd92f,
+      grape: 0x8b5cf6,
+      peach: 0xff9a8b,
+      daisy: 0xffffff,
+      sunflower: 0xfacc15,
+      tulip: 0xf472b6,
     },
   }
 

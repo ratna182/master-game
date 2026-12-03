@@ -59,7 +59,7 @@ export class Game3D {
   private targetCartX = 0
   private readonly spawnY = 9
   private readonly cartY = -5.5
-  private readonly cartRadius = 1.35
+  private readonly cartRadius = 1.1
 
   private items: FallingItem[] = []
   private customTemplates: CustomObjectTemplate[] = []
@@ -290,6 +290,33 @@ export class Game3D {
     makeHand(-1)
     makeHand(1)
 
+    group.scale.setScalar(0.78)
+    return group
+  }
+
+  private createFlowerMesh(petalColor: number, centerColor: number, petals: number, size: number): THREE.Group {
+    const group = new THREE.Group()
+    const stem = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.035, 0.05, 0.44, 8),
+      new THREE.MeshStandardMaterial({ color: 0x4f9d4b, roughness: 0.75 }),
+    )
+    stem.position.y = -0.16
+    group.add(stem)
+    const petalMat = new THREE.MeshStandardMaterial({ color: petalColor, roughness: 0.55, side: THREE.DoubleSide })
+    for (let i = 0; i < petals; i++) {
+      const angle = (i / petals) * Math.PI * 2
+      const petal = new THREE.Mesh(new THREE.SphereGeometry(0.16 * size, 8, 8), petalMat)
+      petal.scale.set(0.6, 0.28, 1.4)
+      petal.position.set(Math.cos(angle) * 0.24 * size, 0.12, Math.sin(angle) * 0.24 * size)
+      petal.rotation.y = -angle
+      group.add(petal)
+    }
+    const center = new THREE.Mesh(
+      new THREE.SphereGeometry(0.17 * size, 10, 8),
+      new THREE.MeshStandardMaterial({ color: centerColor, roughness: 0.5 }),
+    )
+    center.position.y = 0.14
+    group.add(center)
     return group
   }
 
@@ -340,6 +367,38 @@ export class Game3D {
       leaf.scale.set(1.4, 0.35, 0.8)
       leaf.position.set(0.12, 0.56, 0)
       group.add(body, leaf)
+    } else if (type === "grape") {
+      for (let row = 0; row < 3; row++) {
+        for (let col = 0; col < 3 - row; col++) {
+          const berry = new THREE.Mesh(new THREE.SphereGeometry(0.17, 10, 8), mat)
+          berry.position.set((col - (2 - row) / 2) * 0.22, 0.16 - row * 0.19, 0)
+          berry.castShadow = true
+          group.add(berry)
+        }
+      }
+      const leaf = new THREE.Mesh(new THREE.SphereGeometry(0.16, 8, 8), leafMat)
+      leaf.scale.set(1.4, 0.3, 0.8)
+      leaf.position.set(0.12, 0.42, 0)
+      group.add(leaf)
+    } else if (type === "peach") {
+      const body = new THREE.Mesh(new THREE.SphereGeometry(0.5, 16, 16), mat)
+      body.scale.set(1, 0.94, 0.92)
+      body.castShadow = true
+      const crease = new THREE.Mesh(
+        new THREE.BoxGeometry(0.025, 0.85, 0.03),
+        new THREE.MeshStandardMaterial({ color: 0xe4766b, roughness: 0.6 }),
+      )
+      crease.position.z = -0.46
+      const leaf = new THREE.Mesh(new THREE.SphereGeometry(0.16, 8, 8), leafMat)
+      leaf.scale.set(1.3, 0.3, 0.7)
+      leaf.position.set(0.18, 0.48, 0)
+      group.add(body, crease, leaf)
+    } else if (type === "daisy") {
+      group.add(this.createFlowerMesh(0xffffff, 0xfacc15, 10, 1.5))
+    } else if (type === "sunflower") {
+      group.add(this.createFlowerMesh(0xfacc15, 0x7c3f12, 12, 1.7))
+    } else if (type === "tulip") {
+      group.add(this.createFlowerMesh(0xf472b6, 0xfbcfe8, 6, 1.6))
     } else {
       const body = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.38, 0.95, 12), mat)
       body.castShadow = true
@@ -348,6 +407,7 @@ export class Game3D {
       group.add(body, crown)
     }
 
+    group.scale.setScalar(0.72)
     return group
   }
 
@@ -465,6 +525,7 @@ export class Game3D {
 
     group.add(body, cap, band, aura, spark, glow, light)
     group.userData.bombFx = { phase: Math.random() * Math.PI * 2, bodyMat, aura, auraMat, spark, glow, glowMat, light } satisfies BombFx
+    group.scale.setScalar(0.8)
     return group
   }
 
@@ -487,7 +548,7 @@ export class Game3D {
       })
       return
     }
-    if (this.customTemplates.length > 0) {
+    if (this.customTemplates.length > 0 && Math.random() < 0.55) {
       const tpl = this.customTemplates[Math.floor(Math.random() * this.customTemplates.length)]
       if (tpl) {
         const mesh = tpl.scene.clone(true)
@@ -506,7 +567,9 @@ export class Game3D {
     }
 
     const types = Object.keys(this.config.pointsPerItem) as ItemType[]
-    const type = types[Math.floor(Math.random() * types.length)] ?? "apple"
+    const flowers = [ItemType.Daisy, ItemType.Sunflower, ItemType.Tulip]
+    const pool = Math.random() < 0.4 ? flowers : types
+    const type = pool[Math.floor(Math.random() * pool.length)] ?? "apple"
     const mesh = this.createFruitMesh(type)
     mesh.position.set(x, this.spawnY, 0)
     this.scene.add(mesh)
@@ -579,7 +642,7 @@ export class Game3D {
 
       const dx = Math.abs(f.mesh.position.x - this.cart.position.x)
       const dy = Math.abs(f.mesh.position.y - (this.cartY + 0.5))
-      if (dx < this.cartRadius && dy < 0.85) {
+      if (dx < this.cartRadius && dy < 0.75) {
         this.scene.remove(f.mesh)
         this.items.splice(i, 1)
 

@@ -18,6 +18,11 @@ export const DEFAULT_CONFIG: GameConfig = {
     [ItemType.Cherry]: 5,
     [ItemType.Orange]: 15,
     [ItemType.Pineapple]: 25,
+    [ItemType.Grape]: 12,
+    [ItemType.Peach]: 18,
+    [ItemType.Daisy]: 8,
+    [ItemType.Sunflower]: 15,
+    [ItemType.Tulip]: 20,
   },
   colors: {
     [ItemType.Apple]: 0xff0000,
@@ -25,6 +30,11 @@ export const DEFAULT_CONFIG: GameConfig = {
     [ItemType.Cherry]: 0xff1493,
     [ItemType.Orange]: 0xffa500,
     [ItemType.Pineapple]: 0xffd92f,
+    [ItemType.Grape]: 0x8b5cf6,
+    [ItemType.Peach]: 0xff9a8b,
+    [ItemType.Daisy]: 0xffffff,
+    [ItemType.Sunflower]: 0xfacc15,
+    [ItemType.Tulip]: 0xf472b6,
   },
 }
 
@@ -34,4 +44,9 @@ export const ITEM_TYPES: ItemData[] = [
   { type: ItemType.Cherry, score: 5, color: 0xff1493 },
   { type: ItemType.Orange, score: 15, color: 0xffa500 },
   { type: ItemType.Pineapple, score: 25, color: 0xffd92f },
+  { type: ItemType.Grape, score: 12, color: 0x8b5cf6 },
+  { type: ItemType.Peach, score: 18, color: 0xff9a8b },
+  { type: ItemType.Daisy, score: 8, color: 0xffffff },
+  { type: ItemType.Sunflower, score: 15, color: 0xfacc15 },
+  { type: ItemType.Tulip, score: 20, color: 0xf472b6 },
 ]

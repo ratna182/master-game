@@ -59,7 +59,7 @@ const BIORE_GLB_FILES = [
   "strawberry_3d_icon.glb",
 ]
 
-function normalizeModel(scene: THREE.Group, targetSize = 1.35): void {
+function normalizeModel(scene: THREE.Group, targetSize = 0.9): void {
   const box = new THREE.Box3().setFromObject(scene)
   const size = new THREE.Vector3()
   const center = new THREE.Vector3()
@@ -84,7 +84,7 @@ export async function loadBioreObjectTemplates(): Promise<CustomObjectTemplate[]
     try {
       const gltf = await loader.loadAsync(`/assets/biore/${file}`)
       const model = gltf.scene
-      normalizeModel(model, 1.45)
+      normalizeModel(model, 0.95)
       model.traverse((child) => {
         if ((child as THREE.Mesh).isMesh) {
           const mesh = child as THREE.Mesh
