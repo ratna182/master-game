@@ -57,10 +57,6 @@ const BIORE_GLB_FILES = [
   "chamomile_3d_icon.glb",
   "raspberry_3d_icon.glb",
   "strawberry_3d_icon.glb",
-  "blueberry.glb",
-  "chamomile.glb",
-  "raspberry.glb",
-  "strawberry.glb",
 ]
 
 function normalizeModel(scene: THREE.Group, targetSize = 1.35): void {
