@@ -15,24 +15,18 @@ export function createRenderer(
   onContextRestored: () => void,
 ): RendererHandle {
   const renderer = new THREE.WebGLRenderer({
-    antialias: false, // SMAA handled in post-processing
+    antialias: true,
     powerPreference: "high-performance",
   })
 
   renderer.outputColorSpace = THREE.SRGBColorSpace
-  renderer.toneMapping = THREE.ACESFilmicToneMapping
-  renderer.toneMappingExposure = 0.78
   renderer.shadowMap.enabled = true
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap
+  renderer.shadowMap.type = THREE.PCFShadowMap
 
   const applyQuality = (p: QualityPreset) => {
     const dpr = Math.min(window.devicePixelRatio || 1, p.dprCap)
     renderer.setPixelRatio(dpr)
     renderer.setSize(window.innerWidth, window.innerHeight)
-    renderer.toneMapping = p.toneMapping
-    renderer.toneMappingExposure = p.exposure
-    renderer.maxAnisotropy = p.maxAnisotropy
-    renderer.shadowMap.size = p.shadowMapSize
   }
 
   applyQuality(preset)

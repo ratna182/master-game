@@ -8,54 +8,35 @@ export interface GroundHandle {
 }
 
 export function createGroundAndEnvironment(scene: THREE.Scene, preset: QualityPreset): GroundHandle {
-  // Procedural PBR ground texture
-  const canvas = document.createElement("canvas")
-  canvas.width = 256
-  canvas.height = 256
-  const ctx = canvas.getContext("2d")
-  if (ctx) {
-    ctx.fillStyle = "#2d4c32"
-    ctx.fillRect(0, 0, 256, 256)
-    for (let i = 0; i < 1600; i++) {
-      ctx.fillStyle = i % 3 === 0 ? "#385e3e" : i % 3 === 1 ? "#243d28" : "#3f4f2f"
-      ctx.fillRect(Math.random() * 256, Math.random() * 256, 2 + Math.random() * 3, 2 + Math.random() * 4)
-    }
+  const groundGeo = new THREE.PlaneGeometry(80, 50, 20, 12)
+  const position = groundGeo.attributes.position as THREE.BufferAttribute
+  for (let i = 0; i < position.count; i++) {
+    position.setZ(i, (Math.random() - 0.5) * 0.5)
   }
-  const tex = new THREE.CanvasTexture(canvas)
-  tex.colorSpace = THREE.SRGBColorSpace
-  tex.wrapS = THREE.RepeatWrapping
-  tex.wrapT = THREE.RepeatWrapping
-  tex.repeat.set(12, 8)
-
-  const groundGeo = new THREE.PlaneGeometry(80, 50)
-  const groundMat = new THREE.MeshStandardMaterial({
-    map: tex,
-    roughness: 0.92,
-    metalness: 0.02,
-  })
+  position.needsUpdate = true
+  groundGeo.computeVertexNormals()
+  const groundMat = new THREE.MeshLambertMaterial({ color: 0x3b6b41, flatShading: true })
   const ground = new THREE.Mesh(groundGeo, groundMat)
   ground.rotation.x = -Math.PI / 2
   ground.position.y = -6.8
   ground.receiveShadow = true
   scene.add(ground)
 
-  // Distant silhouette hills fading into fog
-  const hillMat = new THREE.MeshStandardMaterial({ color: 0x26382b, roughness: 1 })
+  const hillMat = new THREE.MeshLambertMaterial({ color: 0x2c4a34, flatShading: true })
   const hillGeos: THREE.BufferGeometry[] = []
-  for (let i = 0; i < 5; i++) {
-    const hGeo = new THREE.SphereGeometry(10 + (i % 3) * 4, 18, 12)
+  for (let i = 0; i < 3; i++) {
+    const hGeo = new THREE.SphereGeometry(10 + (i % 3) * 4, 8, 5)
     hillGeos.push(hGeo)
     const hill = new THREE.Mesh(hGeo, hillMat)
     hill.scale.set(1.8, 0.55, 0.8)
-    hill.position.set(-24 + i * 12, -8.5, -22 - (i % 2) * 5)
+    hill.position.set(-24 + i * 24, -8.5, -22 - (i % 2) * 5)
     scene.add(hill)
   }
 
-  // InstancedMesh grass with vertex-shader wind sway
   const bladeGeo = new THREE.ConeGeometry(0.06, 0.45, 3)
   bladeGeo.translate(0, 0.225, 0)
   const grassUniforms = { uTime: { value: 0 } }
-  const grassMat = new THREE.MeshStandardMaterial({ color: 0x4b7f47, roughness: 0.85 })
+  const grassMat = new THREE.MeshLambertMaterial({ color: 0x4b7f47, flatShading: true })
   grassMat.onBeforeCompile = (shader) => {
     shader.uniforms.uTime = grassUniforms.uTime
     shader.vertexShader = `uniform float uTime;\n` + shader.vertexShader
@@ -67,7 +48,7 @@ export function createGroundAndEnvironment(scene: THREE.Scene, preset: QualityPr
     )
   }
 
-  const maxGrass = 1400
+  const maxGrass = 700
   const grassMesh = new THREE.InstancedMesh(bladeGeo, grassMat, maxGrass)
   grassMesh.receiveShadow = true
   const dummy = new THREE.Object3D()
@@ -82,6 +63,60 @@ export function createGroundAndEnvironment(scene: THREE.Scene, preset: QualityPr
   grassMesh.instanceMatrix.needsUpdate = true
   scene.add(grassMesh)
 
+  const trunkGeo = new THREE.CylinderGeometry(0.14, 0.2, 1.2, 5)
+  trunkGeo.translate(0, 0.6, 0)
+  const crownGeo = new THREE.ConeGeometry(0.85, 1.8, 6)
+  crownGeo.translate(0, 1.9, 0)
+  const trunkMat = new THREE.MeshLambertMaterial({ color: 0x6b4423, flatShading: true })
+  const crownMat = new THREE.MeshLambertMaterial({ color: 0x356b3f, flatShading: true })
+  const treeCount = 14
+  const trunks = new THREE.InstancedMesh(trunkGeo, trunkMat, treeCount)
+  const crowns = new THREE.InstancedMesh(crownGeo, crownMat, treeCount)
+  for (let i = 0; i < treeCount; i++) {
+    dummy.position.set((Math.random() - 0.5) * 46, -6.8, -9 - Math.random() * 9)
+    dummy.rotation.set(0, Math.random() * Math.PI, 0)
+    const s = 0.75 + Math.random() * 0.7
+    dummy.scale.set(s, s, s)
+    dummy.updateMatrix()
+    trunks.setMatrixAt(i, dummy.matrix)
+    crowns.setMatrixAt(i, dummy.matrix)
+  }
+  trunks.instanceMatrix.needsUpdate = true
+  crowns.instanceMatrix.needsUpdate = true
+  scene.add(trunks, crowns)
+
+  const cloudGeo = new THREE.IcosahedronGeometry(1, 0)
+  const cloudMat = new THREE.MeshLambertMaterial({ color: 0xfff6fa, emissive: 0xfdeaf0, emissiveIntensity: 0.45, flatShading: true, fog: false })
+  const clouds: { group: THREE.Group; baseX: number; speed: number; y: number }[] = []
+  for (let i = 0; i < 4; i++) {
+    const group = new THREE.Group()
+    for (let j = 0; j < 3; j++) {
+      const puff = new THREE.Mesh(cloudGeo, cloudMat)
+      puff.position.set((j - 1) * 1.15, (j % 2) * 0.4, 0)
+      puff.scale.set(1.3, 0.7, 0.9)
+      group.add(puff)
+    }
+    const baseX = -30 + i * 18
+    const y = 10 + (i % 2) * 2.5
+    group.position.set(baseX, y, -34 - (i % 2) * 4)
+    group.scale.setScalar(1.3 + (i % 3) * 0.35)
+    scene.add(group)
+    clouds.push({ group, baseX, speed: 0.4 + i * 0.12, y })
+  }
+
+  const moteCount = 70
+  const motePositions = new Float32Array(moteCount * 3)
+  for (let i = 0; i < moteCount; i++) {
+    motePositions[i * 3] = (Math.random() - 0.5) * 30
+    motePositions[i * 3 + 1] = -5 + Math.random() * 13
+    motePositions[i * 3 + 2] = -8 + Math.random() * 12
+  }
+  const moteGeo = new THREE.BufferGeometry()
+  moteGeo.setAttribute("position", new THREE.BufferAttribute(motePositions, 3))
+  const moteMat = new THREE.PointsMaterial({ color: 0xfff3b0, size: 0.18, transparent: true, opacity: 0.7, depthWrite: false })
+  const motes = new THREE.Points(moteGeo, moteMat)
+  scene.add(motes)
+
   const applyQuality = (p: QualityPreset) => {
     grassMesh.count = Math.min(p.grassCount, maxGrass)
   }
@@ -90,16 +125,30 @@ export function createGroundAndEnvironment(scene: THREE.Scene, preset: QualityPr
   return {
     update: (timeSec: number) => {
       grassUniforms.uTime.value = timeSec
+      for (const c of clouds) {
+        const span = 80
+        c.group.position.x = -40 + (((c.baseX + 40 + timeSec * c.speed) % span) + span) % span
+        c.group.position.y = c.y + Math.sin(timeSec * 0.35 + c.speed) * 0.4
+      }
+      motes.rotation.y = timeSec * 0.015
+      motes.position.y = Math.sin(timeSec * 0.4) * 0.5
     },
     applyQuality,
     dispose: () => {
-      tex.dispose()
       groundGeo.dispose()
       groundMat.dispose()
       bladeGeo.dispose()
       grassMat.dispose()
       hillMat.dispose()
       for (const g of hillGeos) g.dispose()
+      trunkGeo.dispose()
+      crownGeo.dispose()
+      trunkMat.dispose()
+      crownMat.dispose()
+      cloudGeo.dispose()
+      cloudMat.dispose()
+      moteGeo.dispose()
+      moteMat.dispose()
     },
   }
 }

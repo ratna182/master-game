@@ -159,7 +159,7 @@ export class SimulatorApp {
   ): SimObjectRecord {
     const id = `obj_${this.nextId++}`
     const palette = [0x38bdf8, 0xf472b6, 0xfbbf24, 0x34d399, 0xa78bfa, 0xf87171]
-    const color = opts?.color ?? palette[Math.floor(Math.random() * palette.length)]
+    const color = opts?.color ?? palette[Math.floor(Math.random() * palette.length)] ?? 0x38bdf8
     const mass = opts?.mass ?? 1.5
     const friction = opts?.friction ?? 0.5
     const restitution = opts?.restitution ?? (kind === "softball" ? 0.85 : 0.35)
@@ -490,17 +490,18 @@ export class SimulatorApp {
       this.raycaster.setFromCamera(this.pointer, this.camera)
       const meshes = Array.from(this.objects.values()).map((o) => o.mesh)
       const hits = this.raycaster.intersectObjects(meshes, false)
-      if (hits.length > 0) {
-        const id = hits[0].object.userData.simId as string
+      const hit = hits[0]
+      if (hit) {
+        const id = hit.object.userData.simId as string
         this.selectObject(id)
         this.draggedId = id
         this.controls.enabled = false
 
         const camDir = new THREE.Vector3()
         this.camera.getWorldDirection(camDir)
-        this.dragPlane.setFromNormalAndCoplanarPoint(camDir.negate(), hits[0].point)
-        this.lastDragPos.copy(hits[0].point)
-        this.dragOffset.copy(hits[0].object.position).sub(hits[0].point)
+        this.dragPlane.setFromNormalAndCoplanarPoint(camDir.negate(), hit.point)
+        this.lastDragPos.copy(hit.point)
+        this.dragOffset.copy(hit.object.position).sub(hit.point)
       } else {
         this.selectObject(null)
       }

@@ -17,8 +17,10 @@ export class VfxManager {
   private readonly scene: THREE.Scene
   private readonly particles: BurstParticle[] = []
   private readonly splats: SplatDecal[] = []
-  private readonly particleGeo = new THREE.BoxGeometry(0.14, 0.14, 0.14)
-  private readonly splatGeo = new THREE.CircleGeometry(0.55, 16)
+  private readonly particleGeo = new THREE.TetrahedronGeometry(0.12)
+  private readonly splatGeo = new THREE.CircleGeometry(0.55, 8)
+  private readonly burstMats = new Map<number, THREE.MeshBasicMaterial>()
+  private readonly dustMat = new THREE.MeshBasicMaterial({ color: 0xcbd5e1 })
 
   private shakeIntensity = 0
 
@@ -27,9 +29,18 @@ export class VfxManager {
     this.splatGeo.rotateX(-Math.PI / 2)
   }
 
+  private burstMaterial(color: number): THREE.MeshBasicMaterial {
+    let mat = this.burstMats.get(color)
+    if (!mat) {
+      mat = new THREE.MeshBasicMaterial({ color })
+      this.burstMats.set(color, mat)
+    }
+    return mat
+  }
+
   triggerCatchBurst(pos: THREE.Vector3, color: number): void {
-    const mat = new THREE.MeshBasicMaterial({ color })
-    for (let i = 0; i < 14; i++) {
+    const mat = this.burstMaterial(color)
+    for (let i = 0; i < 8; i++) {
       const mesh = new THREE.Mesh(this.particleGeo, mat)
       mesh.position.copy(pos)
       this.scene.add(mesh)
@@ -50,10 +61,8 @@ export class VfxManager {
     this.scene.add(mesh)
     this.splats.push({ mesh, life: 1.4, maxLife: 1.4 })
 
-    // Small dust puff
-    const dustMat = new THREE.MeshBasicMaterial({ color: 0xcbd5e1 })
-    for (let i = 0; i < 6; i++) {
-      const p = new THREE.Mesh(this.particleGeo, dustMat)
+    for (let i = 0; i < 4; i++) {
+      const p = new THREE.Mesh(this.particleGeo, this.dustMat)
       p.position.set(x, -6.6, 0)
       this.scene.add(p)
       this.particles.push({
@@ -66,7 +75,6 @@ export class VfxManager {
   }
 
   update(delta: number, camera: THREE.PerspectiveCamera, baseCamPos: THREE.Vector3): void {
-    // Damped-spring camera shake
     if (this.shakeIntensity > 0.002) {
       camera.position.set(
         baseCamPos.x + (Math.random() - 0.5) * this.shakeIntensity,
@@ -119,5 +127,8 @@ export class VfxManager {
     this.clear()
     this.particleGeo.dispose()
     this.splatGeo.dispose()
+    this.dustMat.dispose()
+    for (const mat of this.burstMats.values()) mat.dispose()
+    this.burstMats.clear()
   }
 }

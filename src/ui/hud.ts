@@ -16,7 +16,7 @@ export class GameHUD {
     onQualityChange: (tier: QualityTier) => void,
   ) {
     const glass =
-      "background:rgba(15,23,42,0.72);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,0.14);border-radius:10px;padding:8px 14px;color:#f8fafc;font-family:system-ui,sans-serif;font-variant-numeric:tabular-nums;z-index:10;"
+      "background:#0f172a;border:1px solid rgba(255,255,255,0.14);border-radius:10px;padding:8px 14px;color:#f8fafc;font-family:system-ui,sans-serif;font-variant-numeric:tabular-nums;z-index:10;"
 
     this.uiScore = document.createElement("div")
     this.uiScore.style.cssText = `position:fixed;left:max(16px,env(safe-area-inset-left));top:max(16px,env(safe-area-inset-top));font-size:clamp(15px,4vw,20px);font-weight:700;pointer-events:none;${glass}`
@@ -33,8 +33,8 @@ export class GameHUD {
     this.uiHighScore.textContent = "High: 0"
     document.body.appendChild(this.uiHighScore)
 
-    // Quality selector
     this.qualitySelect = document.createElement("select")
+    this.qualitySelect.name = "quality"
     this.qualitySelect.style.cssText = `position:fixed;right:max(16px,env(safe-area-inset-right));top:calc(max(16px,env(safe-area-inset-top)) + 48px);max-width:46vw;font-size:16px;min-height:44px;min-width:44px;touch-action:manipulation;cursor:pointer;${glass}`
     for (const t of ["low", "medium", "high", "ultra"] as QualityTier[]) {
       const opt = document.createElement("option")
@@ -46,16 +46,14 @@ export class GameHUD {
     this.qualitySelect.onchange = () => onQualityChange(this.qualitySelect.value as QualityTier)
     document.body.appendChild(this.qualitySelect)
 
-    // Dev FPS overlay
     this.uiFps = document.createElement("div")
     this.uiFps.style.cssText =
       "position:fixed;left:max(16px,env(safe-area-inset-left));bottom:max(12px,env(safe-area-inset-bottom));font-family:monospace;font-size:12px;color:#94a3b8;pointer-events:none;z-index:10;"
     document.body.appendChild(this.uiFps)
 
-    // Start Screen
     this.uiStartScreen = document.createElement("div")
     this.uiStartScreen.style.cssText =
-      "position:fixed;inset:0;background:rgba(15,23,42,0.78);backdrop-filter:blur(6px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;z-index:20;cursor:pointer;"
+      "position:fixed;inset:0;background:rgba(15,23,42,0.92);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;z-index:20;cursor:pointer;"
     this.uiStartScreen.innerHTML = `
       <div style="font-size:clamp(26px,7vw,44px);color:#fff;font-weight:800;letter-spacing:-0.5px;">Fruit Catcher 3D</div>
       <div style="font-size:clamp(14px,4vw,18px);color:#e2e8f0;">Touch or click to start</div>
@@ -64,10 +62,9 @@ export class GameHUD {
     this.uiStartScreen.addEventListener("pointerdown", onStart)
     document.body.appendChild(this.uiStartScreen)
 
-    // Game Over Screen
     this.uiGameOver = document.createElement("div")
     this.uiGameOver.style.cssText =
-      "position:fixed;inset:0;background:rgba(15,23,42,0.85);backdrop-filter:blur(8px);display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;text-align:center;z-index:20;"
+      "position:fixed;inset:0;background:rgba(15,23,42,0.94);display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;text-align:center;z-index:20;"
     this.uiGameOver.innerHTML = `
       <div style="font-size:clamp(26px,7vw,42px);color:#fff;font-weight:800;">Game Over</div>
       <div style="font-size:clamp(16px,5vw,22px);color:#fbbf24;font-variant-numeric:tabular-nums;" id="hudFinalScore">Final Score: 0</div>
@@ -78,20 +75,24 @@ export class GameHUD {
     document.body.appendChild(this.uiGameOver)
   }
 
+  private setText(el: HTMLElement, text: string): void {
+    if (el.textContent !== text) el.textContent = text
+  }
+
   setScore(score: number): void {
-    this.uiScore.textContent = `Score: ${score}`
+    this.setText(this.uiScore, `Score: ${score}`)
   }
 
   setHighScore(high: number): void {
-    this.uiHighScore.textContent = `High: ${high}`
+    this.setText(this.uiHighScore, `High: ${high}`)
   }
 
   setLivesAndTime(lives: number, timeSec: number): void {
-    this.uiLives.textContent = `Lives: ${lives} | ${Math.max(0, Math.ceil(timeSec))}s`
+    this.setText(this.uiLives, `Lives: ${lives} | ${Math.max(0, Math.ceil(timeSec))}s`)
   }
 
   setFps(fps: number): void {
-    this.uiFps.textContent = `${fps} FPS`
+    this.setText(this.uiFps, `${fps} FPS`)
   }
 
   showStart(): void {
@@ -106,7 +107,7 @@ export class GameHUD {
 
   showGameOver(score: number): void {
     const el = this.uiGameOver.querySelector("#hudFinalScore")
-    if (el) el.textContent = `Final Score: ${score}`
+    if (el) this.setText(el as HTMLElement, `Final Score: ${score}`)
     this.uiGameOver.style.display = "flex"
   }
 }
