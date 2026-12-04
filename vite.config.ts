@@ -29,6 +29,7 @@ export default defineConfig({
         "**/react-three-fiber/**",
         "**/Threejs-realistic-rendering/**",
         "**/android/**",
+        "**/public/assets/**",
       ],
     },
   },
