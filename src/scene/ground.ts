@@ -1,4 +1,5 @@
 import * as THREE from "three"
+import { OBJLoader } from "three/examples/jsm/loaders/OBJLoader.js"
 import { QualityPreset } from "../render/quality"
 
 export interface GroundHandle {
@@ -7,7 +8,97 @@ export interface GroundHandle {
   dispose: () => void
 }
 
-export function createGroundAndEnvironment(scene: THREE.Scene, preset: QualityPreset): GroundHandle {
+const OBJ_BASE = "/assets/OBJ"
+
+interface PropSpec {
+  file: string
+  height: number
+  count: number
+  low: number
+  high: number
+  zMin?: number
+  zMax?: number
+  floating?: boolean
+}
+
+const OBJ_SPECS: PropSpec[] = [
+  { file: "Pine_5", height: 4.2, count: 3, zMin: -18, zMax: -11, low: 0x6b4423, high: 0x2f6b3c },
+  { file: "Flower_3_Group", height: 1.1, count: 5, low: 0x4f9d4b, high: 0xffc7dd },
+  { file: "Clover_1", height: 0.4, count: 6, low: 0x3f8443, high: 0x66b45c },
+  { file: "Plant_7", height: 0.5, count: 6, low: 0x3f8443, high: 0x66b45c },
+  { file: "Mushroom_Common", height: 0.7, count: 4, low: 0xf2e3c9, high: 0xd97a6c },
+  { file: "Pebble_Round_1", height: 0.35, count: 6, low: 0x8d8f86, high: 0xb4b6ac },
+  { file: "Petal_1", height: 0.28, count: 4, floating: true, low: 0xffb3c8, high: 0xffe8f0 },
+  { file: "Petal_3", height: 0.28, count: 4, floating: true, low: 0xff9fbd, high: 0xffd9e6 },
+  { file: "Petal_5", height: 0.28, count: 4, floating: true, low: 0xffc2d8, high: 0xffe8f0 },
+]
+
+interface PlacedPetal {
+  obj: THREE.Group
+  baseX: number
+  baseZ: number
+  phase: number
+  speed: number
+}
+
+function tintAsset(
+  obj: THREE.Object3D,
+  low: number,
+  high: number,
+  unlit: boolean,
+  materials: THREE.Material[],
+  geometries: THREE.BufferGeometry[],
+): void {
+  obj.updateMatrixWorld(true)
+  const box = new THREE.Box3().setFromObject(obj)
+  const minY = box.min.y
+  const height = Math.max(box.max.y - minY, 0.001)
+  const a = new THREE.Color(low)
+  const b = new THREE.Color(high)
+  const c = new THREE.Color()
+  const v = new THREE.Vector3()
+  obj.traverse((child) => {
+    const mesh = child as THREE.Mesh
+    if (!mesh.isMesh) return
+    const geo = mesh.geometry
+    const pos = geo.getAttribute("position") as THREE.BufferAttribute
+    const colors = new Float32Array(pos.count * 3)
+    for (let i = 0; i < pos.count; i++) {
+      v.fromBufferAttribute(pos, i).applyMatrix4(mesh.matrixWorld)
+      c.copy(a).lerp(b, THREE.MathUtils.clamp((v.y - minY) / height, 0, 1))
+      colors[i * 3] = c.r
+      colors[i * 3 + 1] = c.g
+      colors[i * 3 + 2] = c.b
+    }
+    geo.setAttribute("color", new THREE.BufferAttribute(colors, 3))
+    const mat = unlit
+      ? new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide, fog: false })
+      : new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true, side: THREE.DoubleSide })
+    mesh.material = mat
+    materials.push(mat)
+    geometries.push(geo)
+  })
+}
+
+function normalizeAsset(obj: THREE.Object3D, height: number): THREE.Group {
+  obj.updateMatrixWorld(true)
+  const box = new THREE.Box3().setFromObject(obj)
+  const size = box.getSize(new THREE.Vector3())
+  const center = box.getCenter(new THREE.Vector3())
+  const s = height / Math.max(size.y, 0.001)
+  obj.scale.setScalar(s)
+  obj.position.set(-center.x * s, -box.min.y * s, -center.z * s)
+  const wrapper = new THREE.Group()
+  wrapper.add(obj)
+  return wrapper
+}
+
+export function createGroundAndEnvironment(
+  scene: THREE.Scene,
+  preset: QualityPreset,
+  renderer: THREE.WebGLRenderer,
+  camera: THREE.Camera,
+): GroundHandle {
   const groundGeo = new THREE.PlaneGeometry(80, 50, 20, 12)
   const position = groundGeo.attributes.position as THREE.BufferAttribute
   for (let i = 0; i < position.count; i++) {
@@ -117,6 +208,45 @@ export function createGroundAndEnvironment(scene: THREE.Scene, preset: QualityPr
   const motes = new THREE.Points(moteGeo, moteMat)
   scene.add(motes)
 
+  const propMaterials: THREE.Material[] = []
+  const propGeometries: THREE.BufferGeometry[] = []
+  const petals: PlacedPetal[] = []
+  let disposed = false
+
+  const loader = new OBJLoader()
+  void Promise.all(
+    OBJ_SPECS.map(async (spec) => {
+      try {
+        return { spec, obj: await loader.loadAsync(`${OBJ_BASE}/${spec.file}.obj`) }
+      } catch {
+        return null
+      }
+    }),
+  ).then((results) => {
+    if (disposed) return
+    for (const result of results) {
+      if (!result) continue
+      const { spec, obj } = result
+      tintAsset(obj, spec.low, spec.high, spec.floating ?? false, propMaterials, propGeometries)
+      const template = normalizeAsset(obj, spec.height)
+      const zMin = spec.zMin ?? -7
+      const zMax = spec.zMax ?? 4
+      for (let n = 0; n < spec.count; n++) {
+        const clone = template.clone(true)
+        const x = (Math.random() - 0.5) * 40
+        const z = zMin + Math.random() * (zMax - zMin)
+        clone.position.set(x, spec.floating ? 0 : -6.8, z)
+        clone.rotation.set(0, Math.random() * Math.PI, 0)
+        clone.scale.setScalar(0.8 + Math.random() * 0.5)
+        scene.add(clone)
+        if (spec.floating) {
+          petals.push({ obj: clone, baseX: x, baseZ: z, phase: Math.random() * 14, speed: 0.5 + Math.random() * 0.6 })
+        }
+      }
+    }
+    renderer.render(scene, camera)
+  })
+
   const applyQuality = (p: QualityPreset) => {
     grassMesh.count = Math.min(p.grassCount, maxGrass)
   }
@@ -132,9 +262,16 @@ export function createGroundAndEnvironment(scene: THREE.Scene, preset: QualityPr
       }
       motes.rotation.y = timeSec * 0.015
       motes.position.y = Math.sin(timeSec * 0.4) * 0.5
+      for (const p of petals) {
+        const span = 14
+        const fall = ((timeSec * p.speed + p.phase) % span + span) % span
+        p.obj.position.set(p.baseX + Math.sin(timeSec * 0.6 + p.phase) * 1.1, 8 - fall, p.baseZ)
+        p.obj.rotation.set(timeSec * 0.5 + p.phase, timeSec * 0.8 + p.phase, Math.sin(timeSec * 0.7 + p.phase) * 0.5)
+      }
     },
     applyQuality,
     dispose: () => {
+      disposed = true
       groundGeo.dispose()
       groundMat.dispose()
       bladeGeo.dispose()
@@ -149,6 +286,8 @@ export function createGroundAndEnvironment(scene: THREE.Scene, preset: QualityPr
       cloudMat.dispose()
       moteGeo.dispose()
       moteMat.dispose()
+      for (const g of propGeometries) g.dispose()
+      for (const m of propMaterials) m.dispose()
     },
   }
 }

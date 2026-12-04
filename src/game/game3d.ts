@@ -134,7 +134,7 @@ export class Game3D {
 
     createBackdrop(this.scene, this.rendererHandle.renderer, this.camera)
     this.lightsHandle = createSceneLights(this.scene, this.preset)
-    this.groundHandle = createGroundAndEnvironment(this.scene, this.preset)
+    this.groundHandle = createGroundAndEnvironment(this.scene, this.preset, this.rendererHandle.renderer, this.camera)
     this.vfx = new VfxManager(this.scene)
 
     this.cart = this.createCart()
