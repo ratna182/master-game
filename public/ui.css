@@ -1,0 +1,298 @@
+/* City Run UI styles — DOM overlay, bundled fonts, safe-area aware */
+@import url('./fonts.css');
+
+:root {
+  --color-bg-purple: #4527A0;
+  --color-panel: #303F9F;
+  --color-text-light: #FFFFFF;
+  --color-text-dark: #212121;
+  --color-neon-cyan: #00E5FF;
+  --color-neon-magenta: #FF00FF;
+  --color-coin-gold: #FFD600;
+  --color-gem: #00C853;
+  --color-resume-green: #4CAF50;
+  --color-restart-orange: #FB8C00;
+  --color-mainmenu-red: #F44336;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #000;
+  touch-action: none;
+}
+
+#game-canvas {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: block;
+}
+
+.ui-container {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 50;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right)
+           env(safe-area-inset-bottom) env(safe-area-inset-left);
+  box-sizing: border-box;
+  font-family: 'CityRunUI', sans-serif;
+  color: var(--color-text-light);
+}
+
+.ui-screen {
+  position: absolute;
+  inset: 0;
+  display: none;
+  pointer-events: auto;
+  background: rgba(0, 0, 0, 0.55);
+  backdrop-filter: blur(4px);
+}
+
+/* Menu */
+.menu-card {
+  position: absolute;
+  inset: 50% auto 50% auto;
+  transform: translate(-50%, -50%);
+  width: 90%;
+  max-width: 420px;
+  padding: 24px;
+  background: var(--color-bg-purple);
+  border-radius: 24px;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.6);
+  text-align: center;
+  pointer-events: auto;
+}
+
+.menu-card h1 {
+  font-size: 56px;
+  margin: 0 0 8px;
+  background: linear-gradient(to bottom, var(--color-coin-gold), var(--color-neon-cyan));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  letter-spacing: 4px;
+  text-transform: uppercase;
+}
+
+.menu-card h1 span {
+  color: var(--color-neon-magenta);
+}
+
+.btn {
+  width: 100%;
+  padding: 14px;
+  margin: 8px 0;
+  border: none;
+  border-radius: 10px;
+  font-family: inherit;
+  font-size: 18px;
+  font-weight: 700;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.btn-play {
+  background: var(--color-coin-gold);
+  color: var(--color-text-dark);
+  font-size: 24px;
+}
+
+.btn-disabled {
+  background: #666;
+  color: #ccc;
+}
+
+.btn-row {
+  display: flex;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.btn-row .btn {
+  flex: 1;
+}
+
+.currency {
+  margin-top: 20px;
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+  font-size: 16px;
+  color: var(--color-text-light);
+}
+
+/* HUD */
+.hud-top {
+  position: absolute;
+  top: env(safe-area-inset-top);
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 24px;
+  box-sizing: border-box;
+  pointer-events: auto;
+}
+
+.hud-pause {
+  background: rgba(255,255,255,0.15);
+  color: #fff;
+  width: 56px;
+  height: 56px;
+  border-radius: 14px;
+  font-size: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.score {
+  font-size: 34px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 2px 8px rgba(0,0,0,0.6);
+}
+
+.coins {
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--color-coin-gold);
+  text-shadow: 0 2px 8px rgba(0,0,0,0.6);
+}
+
+.power {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 30px;
+  font-weight: 800;
+  color: var(--color-coin-gold);
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .power {
+    transition: none;
+  }
+}
+
+.lane-controls {
+  position: absolute;
+  bottom: env(safe-area-inset-bottom);
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: space-between;
+  padding: 0 24px 30px;
+  box-sizing: border-box;
+  pointer-events: auto;
+}
+
+.lane-btn {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.2);
+  color: #fff;
+  font-size: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Modal */
+.modal {
+  position: absolute;
+  inset: 50% auto 50% auto;
+  transform: translate(-50%, -50%);
+  width: 90%;
+  max-width: 400px;
+  padding: 28px;
+  background: var(--color-panel);
+  border-radius: 24px;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.7);
+  text-align: center;
+  pointer-events: auto;
+}
+
+.modal h2 {
+  margin: 0 0 16px;
+  font-size: 40px;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+}
+
+.gameover-title {
+  color: #ff5252;
+  text-shadow: 0 2px 12px rgba(255,82,82,0.5);
+}
+
+.score-row {
+  display: flex;
+  justify-content: space-between;
+  margin: 10px 0;
+  font-size: 20px;
+}
+
+.score-value, .best-value {
+  font-size: 30px;
+  font-weight: 800;
+  color: var(--color-coin-gold);
+  font-variant-numeric: tabular-nums;
+}
+
+.btn-primary {
+  background: var(--color-resume-green);
+  color: #fff;
+  font-size: 20px;
+}
+
+.btn-secondary {
+  background: var(--color-restart-orange);
+  color: #fff;
+}
+
+.modal-sound {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  margin: 16px 0;
+}
+
+.sound-btn {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.15);
+  color: #fff;
+  font-size: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.revive-btn {
+  background: var(--color-resume-green);
+  margin: 14px 0;
+  font-size: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.revive-btn[data-ui="revive-btn"][style*="display:none"] {
+  display: none;
+}

@@ -1,0 +1,10 @@
+/* Bundled local fonts — offline-capable. Place font files in /public/fonts/ */
+@font-face {
+  font-family: 'CityRunUI';
+  src: local('CityRunUI'),
+       url('./fonts/CityRunUI-Regular.woff2') format('woff2'),
+       url('./fonts/CityRunUI-Regular.woff') format('woff');
+  font-weight: 400 700 800;
+  font-style: normal;
+  font-display: swap;
+}
