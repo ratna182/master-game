@@ -47,6 +47,8 @@ export function onSimTick(game: CityRunGame, dt: number): void {
 
   // Move world backward (track shifts toward player)
   game.world.shiftTrack(-distanceThisTick);
+  // Advance crossfade timer (fixed timestep)
+  game.world.updateSim(dt);
 
   // Shift all obstacles and collectibles toward player
   for (let i = 0; i < game.obstacles.length; i++) {

@@ -224,6 +224,9 @@ export class CityRunGame {
       );
     }
 
+    // Sun position (render-phase, follows interpolated light direction)
+    this.world.updateRender();
+
     this.renderer.render();
   }
 

@@ -18,7 +18,7 @@ export function startRun(game: CityRunGame): void {
   game.nextObstacleId = 1;
   game.nextCollectibleId = 1;
   game.lastSpawnRelZ = SPAWN_AHEAD_Z;
-  game.world.setBiome(getBiomeAtDistance(0));
+  game.world.setBiomeInstant(getBiomeAtDistance(0));
   game.currentBiomeId = 'city-rooftops';
   game.world.shiftTrack(0);
   game.world.updateShadow(0, 0);

@@ -12,7 +12,7 @@ export const GAME = {
 
   // Track dimensions
   trackWidth: 10,
-  trackSegmentLength: 200, // length of each track segment before recycling
+  trackSegmentLength: 30, // length of each track segment before recycling
 
   // Player
   playerRadius: 0.9, // AABB half-extent for collision
@@ -27,6 +27,9 @@ export const GAME = {
   baseSpeed: 14,
   maxSpeed: 32,
   speedRampDuration: 240, // seconds
+
+  // Biome crossfade duration (seconds) at distance thresholds
+  biomeCrossfadeSeconds: 3,
 
   // Difficulty unlocks by distance
   difficulty: {
