@@ -1,4 +1,4 @@
-﻿package com.vrtx.cityrun;
+package com.vrtx.cityrun;
 
 import android.os.Bundle;
 import android.view.View;
