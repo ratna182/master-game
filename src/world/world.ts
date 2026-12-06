@@ -74,9 +74,9 @@ export class World {
     this.track.setBiomeColor(biome);
   }
 
-  /** Update blob shadow position under the player. */
-  updateShadow(x: number, z: number): void {
-    this.biomeManager.shadow.setPosition(x, z);
+  /** Update blob shadow position + scale under the player. */
+  updateShadow(x: number, z: number, scale: number): void {
+    this.biomeManager.shadow.setPosition(x, z, scale);
   }
 
   /** Fixed-timestep sim update: advance crossfade timer; shift track + props. */

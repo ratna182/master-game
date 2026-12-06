@@ -30,10 +30,10 @@ export function onSimTick(game: CityRunGame, dt: number): void {
   // Advance simulation clock and ramp speed/difficulty over time
   game.stats = updateStats(game.stats, dt, game.loop.stateReadonly.elapsedSeconds);
 
-  const intent = game.input.consumeIntent();
+  const intent = game.input.consumeInput(performance.now());
 
   if (intent.laneChange !== 0) {
-    game.player.requestLaneChange(intent.laneChange as -1 | 1);
+    game.player.requestLaneChange(intent.laneChange);
     game.audio.playSfx('laneChange');
   }
   if (intent.jump) {
@@ -67,7 +67,7 @@ export function onSimTick(game: CityRunGame, dt: number): void {
 
   // Player stays at Z=0; update jump/lane physics
   game.player.update(dt);
-  game.world.updateShadow(game.player.positionX, 0);
+  game.world.updateShadow(game.player.positionX, 0, game.player.shadowScale);
 
   // Spawn new patterns ahead
   if (game.lastSpawnRelZ < SPAWN_AHEAD_Z) {
@@ -153,7 +153,7 @@ export function onSimTick(game: CityRunGame, dt: number): void {
     game.player.positionX,
     game.player.positionY,
     0,
-    game.player.isSlidingState,
+    game.player.stateName === 'sliding',
     game.playerAabb
   );
 

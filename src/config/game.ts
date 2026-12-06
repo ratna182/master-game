@@ -18,10 +18,19 @@ export const GAME = {
   playerRadius: 0.9, // AABB half-extent for collision
   playerHeight: 1.8,
   playerSlideHeight: 0.9,
-  playerJumpForce: 9.0,
-  playerGravity: 30.0,
-  playerMaxFallSpeed: 50.0,
-  playerLaneChangeSpeed: 12.0, // units/s lateral speed
+  // Animation / state timings
+  playerLaneChangeDuration: 0.12, // seconds, ease-out lane-change tween
+  playerJumpApexSeconds: 0.55, // time to reach jump apex
+  playerJumpHeight: 2.2, // world units at jump apex
+  playerSlideSeconds: 0.6, // slide duration
+  playerRunFrequency: 8, // run-cycle Hz
+  playerRunAmp: 0.06, // body bob (world units)
+  playerArmSwing: 0.9, // arm swing (radians)
+  playerLegSwing: 1.0, // leg swing (radians)
+  // Input
+  inputBufferMs: 150, // input buffering window (ms)
+  swipeThresholdBasePx: 30, // base swipe threshold (scaled by devicePixelRatio)
+  swipeMaxTimeMs: 600, // beyond this, not a swipe
 
   // Speed curve (ease-out): 14 -> 32 over 240 seconds (~4 minutes)
   baseSpeed: 14,

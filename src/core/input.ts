@@ -1,126 +1,164 @@
-/**
- * Input handling: touch swipe + keyboard (arrows/WASD) for desktop testing.
- * Produces normalized InputIntent consumed by the simulation.
- */
-
 import type { InputIntent } from './types';
+import { GAME } from '../config';
 
-const TOUCH_DEAD_PX = 30;
+export interface InputEvent {
+  type: 'laneChange' | 'jump' | 'slide';
+  dir: -1 | 1;
+  time: number; // performance.now() timestamp when the input occurred
+}
 
-/** Tracks touch state for swipe detection. */
-interface TouchState {
+interface PointerState {
+  active: boolean;
   startX: number;
   startY: number;
   startTime: number;
-  active: boolean;
 }
 
-/** Tracks keyboard key state. */
-interface KeyState {
-  [key: string]: boolean;
-}
-
+/**
+ * Input handling: pointer swipe + keyboard (arrows/WASD) for desktop testing.
+ *
+ * Pointer swipes are detected from pointerdown/pointerup deltas, threshold
+ * scaled by devicePixelRatio, tiny drags ignored, and pointermove
+ * preventDefault stops browser scroll / pull-to-refresh.
+ *
+ * All inputs are pushed into a queue and consumed once per fixed-timestep
+ * tick via consumeInput(now), which applies a 150ms input buffer so rapid
+ * swipes are never lost.
+ */
 export class InputManager {
-  private readonly intent: InputIntent = { laneChange: 0, jump: false, slide: false };
-  private readonly touch: TouchState = { startX: 0, startY: 0, startTime: 0, active: false };
-  private readonly keys: KeyState = {};
-
-  private onIntent: ((intent: InputIntent) => void) | null = null;
+  private readonly queue: InputEvent[] = [];
+  private readonly pointer: PointerState = { active: false, startX: 0, startY: 0, startTime: 0 };
+  private readonly pointerThresholdPx: number;
+  private readonly devicePixelRatio: number;
 
   constructor(element: HTMLElement) {
-    this._bindTouch(element);
-    this._bindKeyboard();
+    const win = typeof window !== 'undefined' ? window : null;
+    this.devicePixelRatio = win ? Math.min(win.devicePixelRatio ?? 1, GAME.pixelRatioCap) : 1;
+    this.pointerThresholdPx = GAME.swipeThresholdBasePx * this.devicePixelRatio;
+    element.style.touchAction = 'none';
+    this._bindPointer(element);
+    this._bindKeyboard(win);
   }
 
-  /** Register a callback invoked each frame with the current intent. */
-  setIntentCallback(callback: (intent: InputIntent) => void): void {
-    this.onIntent = callback;
+  /** Record a pointer/keyboard input (called by the event handlers). */
+  private _push(type: InputEvent['type'], dir: -1 | 1): void {
+    this.queue.push({ type, dir, time: performance.now() });
   }
 
-  /** Call at the start of each frame to consume/reset the intent. */
-  consumeIntent(): InputIntent {
-    const result = { ...this.intent };
-    this.intent.laneChange = 0;
-    this.intent.jump = false;
-    this.intent.slide = false;
-    if (this.onIntent) this.onIntent(result);
-    return result;
+  /**
+   * Consume buffered input events within the input-buffer window.
+   * Called once per fixed-timestep tick. Zero allocations: reuses the queue.
+   * - laneChange: the most recent lane-change event in the window.
+   * - jump / slide: the most recent action event wins (mutually exclusive).
+   */
+  consumeInput(now: number): InputIntent {
+    const cutoff = now - GAME.inputBufferMs;
+    let laneChange: -1 | 0 | 1 = 0;
+    let latestAction: 'jump' | 'slide' | null = null;
+    let write = 0;
+
+    for (let i = 0; i < this.queue.length; i++) {
+      const ev = this.queue[i];
+      if (ev.time < cutoff) continue; // expired
+      this.queue[write++] = ev;
+      if (ev.type === 'laneChange') {
+        laneChange = ev.dir;
+      } else if (ev.type === 'jump' || ev.type === 'slide') {
+        latestAction = ev.type;
+      }
+    }
+    this.queue.length = write;
+
+    return {
+      laneChange,
+      jump: latestAction === 'jump',
+      slide: latestAction === 'slide',
+    };
   }
 
-  private _bindTouch(element: HTMLElement): void {
-    element.addEventListener(
-      'touchstart',
-      (e: TouchEvent) => {
-        const t = e.changedTouches[0];
-        this.touch.startX = t.clientX;
-        this.touch.startY = t.clientY;
-        this.touch.startTime = performance.now();
-        this.touch.active = true;
-      },
-      { passive: false }
-    );
-
-    element.addEventListener(
-      'touchend',
-      (e: TouchEvent) => {
-        if (!this.touch.active) return;
-        const t = e.changedTouches[0];
-        const dx = t.clientX - this.touch.startX;
-        const dy = t.clientY - this.touch.startY;
-        const dt = performance.now() - this.touch.startTime;
-        this.touch.active = false;
-
-        // Only treat as swipe if fast enough and past deadzone
-        if (dt < 400 && Math.abs(dx) > TOUCH_DEAD_PX && Math.abs(dx) > Math.abs(dy)) {
-          this.intent.laneChange = dx > 0 ? 1 : -1;
-        } else if (dt < 400 && dy < -TOUCH_DEAD_PX && Math.abs(dy) > Math.abs(dx)) {
-          // Swipe up -> jump
-          this.intent.jump = true;
-        } else if (dt < 400 && dy > TOUCH_DEAD_PX && Math.abs(dy) > Math.abs(dx)) {
-          // Swipe down -> slide
-          this.intent.slide = true;
-        }
-      },
-      { passive: false }
-    );
-
-    // Prevent default touch behavior (scroll/zoom) on the game canvas
-    element.addEventListener('touchmove', (e) => e.preventDefault(), { passive: false });
+  /** Clear all buffered input (e.g. on pause / game over). */
+  clear(): void {
+    this.queue.length = 0;
   }
 
-  private _bindKeyboard(): void {
-    const keyDown = (e: KeyboardEvent) => {
-      this.keys[e.code] = true;
+  /* ---------- pointer ---------- */
+
+  private _bindPointer(element: HTMLElement): void {
+    const onPointerDown = (e: PointerEvent) => {
+      this.pointer.active = true;
+      this.pointer.startX = e.clientX;
+      this.pointer.startY = e.clientY;
+      this.pointer.startTime = performance.now();
+      e.preventDefault();
+    };
+
+    const onPointerUp = (e: PointerEvent) => {
+      if (!this.pointer.active) return;
+      this.pointer.active = false;
+      const dx = e.clientX - this.pointer.startX;
+      const dy = e.clientY - this.pointer.startY;
+      const dt = performance.now() - this.pointer.startTime;
+      const adx = Math.abs(dx);
+      const ady = Math.abs(dy);
+
+      // Too slow to be a swipe
+      if (dt > GAME.swipeMaxTimeMs) return;
+
+      // Horizontal swipe -> lane change
+      if (adx > this.pointerThresholdPx && adx > ady) {
+        this._push('laneChange', dx > 0 ? 1 : -1);
+        return;
+      }
+
+      // Vertical swipe -> jump (up) / slide (down)
+      if (ady > this.pointerThresholdPx && ady > adx) {
+        if (dy < 0) this._push('jump', 1);
+        else this._push('slide', 1);
+      }
+    };
+
+    const onPointerMove = (e: PointerEvent) => {
+      e.preventDefault(); // stop scroll / pull-to-refresh during drag
+    };
+
+    const onPointerCancel = () => {
+      this.pointer.active = false;
+    };
+
+    element.addEventListener('pointerdown', onPointerDown, { passive: false });
+    element.addEventListener('pointerup', onPointerUp);
+    element.addEventListener('pointercancel', onPointerCancel);
+    element.addEventListener('pointermove', onPointerMove, { passive: false });
+  }
+
+  /* ---------- keyboard ---------- */
+
+  private _bindKeyboard(win: Window | null): void {
+    const onKeyDown = (e: KeyboardEvent) => {
       switch (e.code) {
         case 'ArrowLeft':
         case 'KeyA':
           e.preventDefault();
-          this.intent.laneChange = -1;
+          this._push('laneChange', -1);
           break;
         case 'ArrowRight':
         case 'KeyD':
           e.preventDefault();
-          this.intent.laneChange = 1;
+          this._push('laneChange', 1);
           break;
         case 'ArrowUp':
         case 'KeyW':
         case 'Space':
           e.preventDefault();
-          this.intent.jump = true;
+          this._push('jump', 1);
           break;
         case 'ArrowDown':
         case 'KeyS':
           e.preventDefault();
-          this.intent.slide = true;
+          this._push('slide', 1);
           break;
       }
     };
-
-    const keyUp = (e: KeyboardEvent) => {
-      this.keys[e.code] = false;
-    };
-
-    window.addEventListener('keydown', keyDown);
-    window.addEventListener('keyup', keyUp);
+    if (win) win.addEventListener('keydown', onKeyDown);
   }
 }

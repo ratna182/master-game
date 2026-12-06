@@ -2,33 +2,46 @@ import * as THREE from 'three';
 import type { LaneIndex } from '../core';
 import type { EntityAABB } from './types';
 import { GAME } from '../config';
+import { PlayerRenderer } from './player-renderer';
+
+/** Player state machine. */
+export type PlayerState = 'running' | 'jumping' | 'sliding' | 'dead';
 
 /**
  * Player entity.
- * Handles lane position, jump physics, slide state, and AABB collision bounds.
- * Renders as a simple capsule-like mesh (no external assets).
+ * Owns the state machine, lane/position, jump arc, slide timer, lane-change
+ * tween, and lane-space AABB. Delegates mesh construction/posing to
+ * PlayerRenderer. Zero allocations in update().
  */
-
 export class Player {
-  private readonly mesh: THREE.Mesh;
-  private readonly scene: THREE.Scene;
+  private readonly renderer: PlayerRenderer;
 
-  // Lane state
+  // State machine
+  private state: PlayerState = 'running';
+
+  // Lane / position
   private lane: LaneIndex = 1;
   private targetLane: LaneIndex = 1;
-  private x: number = 0;
-  private targetX: number = 0;
+  private x = 0;
+  private targetX = 0;
+  private y = 0;
+  private z = 0;
 
-  // Jump state
-  private jumpVelocity: number = 0;
-  private y: number = 0; // height above ground
-  private isJumping: boolean = false;
-  private isSliding: boolean = false;
+  // Jump arc (sine over jumpDuration = 2 * apex)
+  private jumpTime = 0;
+  private jumpDuration = 0;
 
-  // Z position (distance along track)
-  private z: number = 0;
+  // Slide timer
+  private slideTime = 0;
 
-  // AABB (recomputed each frame)
+  // Lane-change ease-out tween
+  private laneChangeTime = 0;
+  private laneChangeStartX = 0;
+
+  // Animation clock
+  private animTime = 0;
+
+  // AABB (recomputed each tick, no allocation)
   private readonly aabb: EntityAABB = {
     minX: -0.9,
     maxX: 0.9,
@@ -39,16 +52,10 @@ export class Player {
   };
 
   constructor(scene: THREE.Scene) {
-    this.scene = scene;
-
-    // Simple player visual: a capsule-ish box
-    const geometry = new THREE.BoxGeometry(1.4, 1.8, 1.4);
-    const material = new THREE.MeshStandardMaterial({ color: 0xff00ff });
-    this.mesh = new THREE.Mesh(geometry, material);
-    this.mesh.position.set(0, 0.9, 0);
-    this.mesh.castShadow = false;
-    scene.add(this.mesh);
+    this.renderer = new PlayerRenderer(scene);
   }
+
+  /* ---------- getters ---------- */
 
   get laneIndex(): LaneIndex {
     return this.lane;
@@ -58,124 +65,165 @@ export class Player {
     return this.x;
   }
 
-  get positionZ(): number {
-    return this.z;
-  }
-
   get positionY(): number {
     return this.y;
   }
 
-  get isJumpingState(): boolean {
-    return this.isJumping;
+  get positionZ(): number {
+    return this.z;
   }
 
-  get isSlidingState(): boolean {
-    return this.isSliding;
+  get stateName(): PlayerState {
+    return this.state;
   }
 
-  get aabbBounds(): EntityAABB {
-    return this.aabb;
+  get isDead(): boolean {
+    return this.state === 'dead';
   }
 
-  get threeMesh(): THREE.Mesh {
-    return this.mesh;
+  /** Shadow scale (1.0 on ground, lower near jump apex). */
+  get shadowScale(): number {
+    if (this.state !== 'jumping') return 1.0;
+    const progress = Math.min(this.jumpTime / this.jumpDuration, 1);
+    // Sine arch: 1.0 at takeoff/landing, ~0.4 at apex
+    return 1 - Math.sin(progress * Math.PI) * 0.6;
   }
 
-  /** Request a lane change (-1 left, 1 right). Clamped to valid lanes. */
+  get threeMesh(): THREE.Group {
+    return this.renderer.root;
+  }
+
+  /* ---------- input actions ---------- */
+
+  /** Request a lane change (-1 left, 1 right). Starts a 120ms ease-out tween. */
   requestLaneChange(direction: -1 | 1): void {
+    if (this.state === 'dead') return;
     const newLane = this.lane + direction;
-    if (newLane >= 0 && newLane <= 2) {
-      this.targetLane = newLane as LaneIndex;
-      this.targetX = (this.targetLane - 1) * GAME.laneSpacing;
-    }
+    if (newLane < 0 || newLane > 2) return;
+    this.targetLane = newLane as LaneIndex;
+    this.targetX = (this.targetLane - 1) * GAME.laneSpacing;
+    this.laneChangeStartX = this.x;
+    this.laneChangeTime = 0;
   }
 
-  /** Jump if grounded. */
+  /** Jump (grounded only). */
   jump(): void {
-    if (!this.isJumping && !this.isSliding) {
-      this.isJumping = true;
-      this.jumpVelocity = GAME.playerJumpForce;
-    }
+    if (this.state === 'dead' || this.state === 'jumping') return;
+    this.state = 'jumping';
+    this.jumpTime = 0;
+    this.jumpDuration = GAME.playerJumpApexSeconds * 2;
   }
 
   /** Start sliding. */
   slide(): void {
-    if (!this.isJumping && !this.isSliding) {
-      this.isSliding = true;
-    }
+    if (this.state === 'dead' || this.state === 'jumping') return;
+    this.state = 'sliding';
+    this.slideTime = 0;
   }
 
-  /** End slide (called after slide duration or on stand up). */
+  /** Stand up from a slide. */
   standUp(): void {
-    this.isSliding = false;
-  }
-
-  /** Fixed-timestep update. */
-  update(dt: number): void {
-    // Lateral movement interpolation toward target lane
-    const dx = this.targetX - this.x;
-    const step = GAME.playerLaneChangeSpeed * dt;
-    if (Math.abs(dx) > step) {
-      this.x += dx > 0 ? step : -step;
-    } else {
-      this.x = this.targetX;
-      this.lane = this.targetLane;
+    if (this.state === 'sliding') {
+      this.state = 'running';
+      this.slideTime = 0;
     }
-
-    // Z advances with world speed (handled externally; here we just store it)
-    // The caller adds speed*dt to z before or after this.
-
-    // Jump physics
-    if (this.isJumping) {
-      this.y += this.jumpVelocity * dt;
-      this.jumpVelocity -= GAME.playerGravity * dt;
-      if (this.y <= 0) {
-        this.y = 0;
-        this.isJumping = false;
-        this.jumpVelocity = 0;
-      }
-    }
-
-    // Slide auto-ends after a short duration (simplified: caller manages)
-    // For now slide persists until standUp is called.
-
-    // Update mesh position
-    const collisionY = this.isSliding ? GAME.playerSlideHeight : GAME.playerHeight / 2;
-    this.mesh.position.set(this.x, this.y + collisionY, this.z);
-
-    // Update AABB
-    this.aabb.minX = this.x - GAME.playerRadius;
-    this.aabb.maxX = this.x + GAME.playerRadius;
-    this.aabb.minZ = this.z - GAME.playerRadius;
-    this.aabb.maxZ = this.z + GAME.playerRadius;
-    const topY = this.isSliding ? GAME.playerSlideHeight : GAME.playerHeight;
-    this.aabb.minY = this.y;
-    this.aabb.maxY = this.y + topY;
   }
 
-  /** Advance Z by distance (forward motion). */
-  advanceZ(distance: number): void {
-    this.z += distance;
+  /** Game over. */
+  die(): void {
+    this.state = 'dead';
   }
 
-  /** Reset player to start state. */
+  /** Reset to start state. */
   reset(): void {
+    this.state = 'running';
     this.lane = 1;
     this.targetLane = 1;
     this.x = 0;
     this.targetX = 0;
     this.y = 0;
-    this.jumpVelocity = 0;
-    this.isJumping = false;
-    this.isSliding = false;
     this.z = 0;
-    this.mesh.position.set(0, GAME.playerHeight / 2, 0);
+    this.jumpTime = 0;
+    this.jumpDuration = 0;
+    this.slideTime = 0;
+    this.laneChangeTime = 0;
+    this.animTime = 0;
+    this.renderer.root.position.set(0, 0, 0);
+    this.renderer.root.rotation.set(0, 0, 0);
+    this.renderer.reset();
+  }
+
+  /** Advance Z by distance (forward motion; kept for API compatibility). */
+  advanceZ(distance: number): void {
+    this.z += distance;
+  }
+
+  /* ---------- fixed-timestep update ---------- */
+
+  /** Fixed-timestep update. Runs the state machine, tween, and procedural pose. Zero allocations. */
+  update(dt: number): void {
+    this.animTime += dt;
+
+    // ---------- lane-change ease-out tween ----------
+    if (this.laneChangeTime < GAME.playerLaneChangeDuration) {
+      this.laneChangeTime += dt;
+      const t = Math.min(this.laneChangeTime / GAME.playerLaneChangeDuration, 1);
+      // ease-out cubic
+      const eased = 1 - Math.pow(1 - t, 3);
+      this.x = this.laneChangeStartX + (this.targetX - this.laneChangeStartX) * eased;
+      if (t >= 1) {
+        this.x = this.targetX;
+        this.lane = this.targetLane;
+      }
+    } else {
+      this.x = this.targetX;
+    }
+
+    // ---------- state machine ----------
+    if (this.state === 'jumping') {
+      this.jumpTime += dt;
+      const progress = this.jumpTime / this.jumpDuration;
+      // Sine arch over the full jump (up + down)
+      this.y = GAME.playerJumpHeight * Math.sin(progress * Math.PI);
+      if (progress >= 1) {
+        this.y = 0;
+        this.state = 'running';
+      }
+    } else if (this.state === 'sliding') {
+      this.slideTime += dt;
+      if (this.slideTime >= GAME.playerSlideSeconds) {
+        this.state = 'running';
+        this.slideTime = 0;
+      }
+    } else {
+      // running
+      this.y = 0;
+    }
+
+    // ---------- procedural pose ----------
+    this.renderer.applyPose(this.state, this.animTime);
+
+    // Place root at world position (feet near ground, body centered)
+    this.renderer.root.position.set(this.x, this.y + GAME.playerHeight / 2, this.z);
+
+    // ---------- AABB ----------
+    this._updateAABB();
+  }
+
+  /* ---------- private ---------- */
+
+  /** Recompute lane-space AABB for collision. Zero allocations. */
+  private _updateAABB(): void {
+    const topY = this.state === 'sliding' ? GAME.playerSlideHeight : GAME.playerHeight;
+    this.aabb.minX = this.x - GAME.playerRadius;
+    this.aabb.maxX = this.x + GAME.playerRadius;
+    this.aabb.minZ = this.z - GAME.playerRadius;
+    this.aabb.maxZ = this.z + GAME.playerRadius;
+    this.aabb.minY = this.y;
+    this.aabb.maxY = this.y + topY;
   }
 
   dispose(): void {
-    (this.mesh.geometry as THREE.BufferGeometry).dispose();
-    (this.mesh.material as THREE.Material).dispose();
-    this.scene.remove(this.mesh);
+    this.renderer.dispose();
   }
 }

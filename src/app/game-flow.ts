@@ -21,7 +21,7 @@ export function startRun(game: CityRunGame): void {
   game.world.setBiomeInstant(getBiomeAtDistance(0));
   game.currentBiomeId = 'city-rooftops';
   game.world.shiftTrack(0);
-  game.world.updateShadow(0, 0);
+  game.world.updateShadow(0, 0, 1);
   game.ui.updateHUD(0, 0, 1, false);
   game.ui.show('hud');
   game.loop.setPaused(false);

@@ -1,4 +1,5 @@
 export { Player } from './player';
+export { PlayerRenderer } from './player-renderer';
 export { InstancedGroup, type InstanceData } from './instanced-group';
 export type {
   EntityKind,

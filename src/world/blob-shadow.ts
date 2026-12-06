@@ -23,8 +23,9 @@ export class BlobShadow {
     scene.add(this.mesh);
   }
 
-  setPosition(x: number, z: number): void {
+  setPosition(x: number, z: number, scale: number = 1): void {
     this.mesh.position.set(x, 0.02, z);
+    this.mesh.scale.set(scale, scale, scale);
   }
 
   setVisible(visible: boolean): void {
