@@ -16,7 +16,7 @@ export class ChaseCamera {
   constructor(camera: THREE.PerspectiveCamera) {
     this.camera = camera;
     this.camera.position.set(0, GAME.cameraY, GAME.cameraZ);
-    this.camera.lookAt(0, GAME.cameraY, 0);
+    this.camera.lookAt(0, 1.8, 18);
   }
 
   /** Set the target X position (lane center) to chase. */
@@ -33,6 +33,6 @@ export class ChaseCamera {
     this.camera.position.x = this.currentX;
     this.camera.position.y = GAME.cameraY;
     this.camera.position.z = GAME.cameraZ;
-    this.camera.lookAt(this.currentX, GAME.cameraY, 0);
+    this.camera.lookAt(this.currentX, 1.8, 18);
   }
 }

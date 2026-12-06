@@ -4,6 +4,7 @@
  * Zero allocations in the frame loop; uses scratch AABBs on the game instance.
  */
 
+import * as THREE from 'three';
 import { CityRunGame } from '../app';
 import { SPAWN_AHEAD_Z, DESPAWN_BEHIND_Z, LANE_SPACING } from './constants';
 import { getBiomeAtDistance } from '../config';
@@ -25,6 +26,11 @@ import {
   updateStats,
 } from '../systems/game-state';
 import type { Collectible } from '../entities';
+
+const OBS_COLOR_BARRIER = new THREE.Color(0xff7043);
+const OBS_COLOR_WALL = new THREE.Color(0xb0bec5);
+const OBS_COLOR_TRAIN = new THREE.Color(0xc62828);
+const OBS_COLOR_GAP = new THREE.Color(0x111118);
 
 export function onSimTick(game: CityRunGame, dt: number): void {
   // Advance simulation clock and ramp speed/difficulty over time
@@ -97,7 +103,7 @@ export function onSimTick(game: CityRunGame, dt: number): void {
       continue;
     }
     const x = (obs.lane - 1) * LANE_SPACING;
-    game.obstacleGroup.spawn(
+    const idx = game.obstacleGroup.spawn(
       x,
       obs.yBase,
       obs.z,
@@ -105,6 +111,17 @@ export function onSimTick(game: CityRunGame, dt: number): void {
       obs.halfHeight * 2,
       obs.halfDepth * 2
     );
+    if (idx >= 0) {
+      const col =
+        obs.type === 'train'
+          ? OBS_COLOR_TRAIN
+          : obs.type === 'tall-wall'
+            ? OBS_COLOR_WALL
+            : obs.type === 'floor-gap'
+              ? OBS_COLOR_GAP
+              : OBS_COLOR_BARRIER;
+      game.obstacleGroup.setColorAt(idx, col);
+    }
   }
   if (obsRemoved > 0) {
     let write = 0;

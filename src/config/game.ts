@@ -77,8 +77,8 @@ export const GAME = {
   nearPlane: 0.1,
   farPlane: 600,
   fov: 60,
-  cameraZ: -12,
-  cameraY: 3,
+  cameraZ: -7.5,
+  cameraY: 4.2,
   cameraDamping: 10, // per-second damping for damped follow
 } as const;
 

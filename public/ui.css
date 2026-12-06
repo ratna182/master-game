@@ -64,9 +64,10 @@ html, body {
   width: min(90vw, 400px);
   box-sizing: border-box;
   padding: 24px;
-  background: var(--color-bg-purple);
+  background: linear-gradient(180deg, #2b3e7e 0%, #1b2856 100%);
+  border: 3px solid #6488ea;
   border-radius: 24px;
-  box-shadow: 0 8px 32px rgba(0,0,0,0.6);
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.7), inset 0 2px 0 rgba(255, 255, 255, 0.2);
   text-align: center;
   pointer-events: auto;
 }
@@ -104,9 +105,11 @@ html, body {
 }
 
 .btn-play {
-  background: var(--color-coin-gold);
+  background: linear-gradient(180deg, #ffd600 0%, #ff9800 100%);
   color: var(--color-text-dark);
   font-size: 24px;
+  border-bottom: 5px solid #c66900;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.4);
 }
 
 .btn-disabled {

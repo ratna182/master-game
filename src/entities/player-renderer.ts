@@ -27,67 +27,74 @@ export class PlayerRenderer {
     this.root = new THREE.Group();
     scene.add(this.root);
 
-    // ---------- body ----------
+    // ---------- body (cropped purple hoodie) ----------
     this.body = this._mesh(
-      new THREE.BoxGeometry(1.0, 1.2, 0.6),
-      new THREE.MeshStandardMaterial({ color: PALETTE.rooftopPurple }),
+      new THREE.BoxGeometry(0.86, 1.0, 0.52),
+      new THREE.MeshStandardMaterial({ color: 0x6a1b9a, roughness: 0.6 }),
       0,
-      0,
+      0.05,
       0
     );
     this.root.add(this.body);
 
     // ---------- head ----------
     this.head = this._mesh(
-      new THREE.BoxGeometry(0.6, 0.6, 0.6),
-      new THREE.MeshStandardMaterial({ color: 0xe0ac69 }),
+      new THREE.BoxGeometry(0.56, 0.56, 0.56),
+      new THREE.MeshStandardMaterial({ color: 0xe0ac69, roughness: 0.7 }),
       0,
-      0.65,
+      0.68,
       0
     );
     this.body.add(this.head);
 
     // ---------- ponytail ----------
     this.ponytail = this._mesh(
-      new THREE.ConeGeometry(0.18, 0.7, 8),
-      new THREE.MeshStandardMaterial({ color: 0x3e2723 }),
-      -0.12,
-      0.05,
+      new THREE.ConeGeometry(0.17, 0.72, 8),
+      new THREE.MeshStandardMaterial({ color: 0x4e342e, roughness: 0.7 }),
+      -0.1,
+      0.06,
       0.34
     );
     this.ponytail.rotation.x = -0.5;
     this.head.add(this.ponytail);
 
-    // ---------- jacket accent (neon, emissive) ----------
+    // ---------- jacket accent (neon magenta waist/hood trim) ----------
     this.jacketAccent = this._mesh(
-      new THREE.BoxGeometry(0.55, 0.4, 0.32),
+      new THREE.BoxGeometry(0.9, 0.14, 0.56),
       new THREE.MeshStandardMaterial({
-        color: PALETTE.neonCyan,
-        emissive: PALETTE.neonCyan,
-        emissiveIntensity: 1.0,
+        color: 0xff4081,
+        emissive: 0xff4081,
+        emissiveIntensity: 1.1,
       }),
       0,
-      0.05,
-      0.31
+      -0.42,
+      0
     );
     this.body.add(this.jacketAccent);
 
     // ---------- arms ----------
-    const armMat = new THREE.MeshStandardMaterial({ color: PALETTE.rooftopPurple });
-    this.leftArm = this._mesh(new THREE.BoxGeometry(0.22, 0.7, 0.22), armMat, -0.58, 0.2, 0);
+    const armMat = new THREE.MeshStandardMaterial({ color: 0x7b1fa2, roughness: 0.6 });
+    this.leftArm = this._mesh(new THREE.BoxGeometry(0.2, 0.68, 0.2), armMat, -0.54, 0.16, 0);
     this.leftArm.rotation.z = 0.2;
     this.body.add(this.leftArm);
 
-    this.rightArm = this._mesh(new THREE.BoxGeometry(0.22, 0.7, 0.22), armMat, 0.58, 0.2, 0);
+    this.rightArm = this._mesh(new THREE.BoxGeometry(0.2, 0.68, 0.2), armMat, 0.54, 0.16, 0);
     this.rightArm.rotation.z = -0.2;
     this.body.add(this.rightArm);
 
-    // ---------- legs ----------
-    const legMat = new THREE.MeshStandardMaterial({ color: 0x2b2b2b });
-    this.leftLeg = this._mesh(new THREE.BoxGeometry(0.26, 0.9, 0.26), legMat, -0.22, -0.65, 0);
+    // ---------- legs (dark leggings + neon sneaker soles) ----------
+    const legMat = new THREE.MeshStandardMaterial({ color: 0x1e1e2e, roughness: 0.7 });
+    const soleMat = new THREE.MeshStandardMaterial({
+      color: PALETTE.neonCyan,
+      emissive: PALETTE.neonCyan,
+      emissiveIntensity: 1.0,
+    });
+    this.leftLeg = this._mesh(new THREE.BoxGeometry(0.24, 0.88, 0.24), legMat, -0.2, -0.65, 0);
+    this.leftLeg.add(this._mesh(new THREE.BoxGeometry(0.26, 0.1, 0.3), soleMat, 0, -0.44, 0.02));
     this.body.add(this.leftLeg);
 
-    this.rightLeg = this._mesh(new THREE.BoxGeometry(0.26, 0.9, 0.26), legMat, 0.22, -0.65, 0);
+    this.rightLeg = this._mesh(new THREE.BoxGeometry(0.24, 0.88, 0.24), legMat, 0.2, -0.65, 0);
+    this.rightLeg.add(this._mesh(new THREE.BoxGeometry(0.26, 0.1, 0.3), soleMat, 0, -0.44, 0.02));
     this.body.add(this.rightLeg);
   }
 

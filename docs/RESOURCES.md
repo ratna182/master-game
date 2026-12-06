@@ -14,10 +14,11 @@ Blank `APPROVED` = not yet cleared; fill only after the item is recorded in `doc
 | google-fonts | `D:\Tools\game-assets\data\entries.json#google/fonts` (`https://github.com/google/fonts`) | All Google Fonts families as source; per-folder license (OFL-1.1 / Apache-2.0 / UFL) | bundled local font for HUD/menus (offline-capable) | Per family (OFL-1.1 / Apache-2.0 / UFL) | Yes for OFL-1.1/Apache-2.0/UFL; check per family | low — font subset bundled; not yet selected | reference only | |
 | departure-mono | `D:\Tools\game-assets\data\entries.json#rektdeckard/departure-mono` (`https://github.com/rektdeckard/departure-mono`) | Retro-futuristic monospaced pixel font for HUD/terminals | HUD digit font candidate | OFL-1.1 (font) / MIT (site) | Yes; no attribution required (OFL) | low — small pixel font, low KB | adapt with rewrite | |
 | fusion-pixel-font | `D:\Tools\game-assets\data\entries.json#TakWolf/fusion-pixel-font` (`https://github.com/TakWolf/fusion-pixel-font`) | Open pixel font covering CJK + Latin, 8/10/12 px sizes | CJK locale HUD font candidate | OFL-1.1 (font) / MIT (build code) | Yes; no attribution required (OFL) | low — small pixel font, low KB | adapt with rewrite | |
+| tools-sky | `D:\Tools\sky\src\Sky.ts`, `D:\Tools\sky\src\applyFog.ts`, `D:\Tools\sky\src\presets.ts` | Three.js sky/atmosphere/fog/sunset presets | sky / sunset / fog / biome atmosphere in `src/world/sky.ts` | MIT | Yes; attribution in `docs/CREDITS.md` | low — adapted/rewritten as lightweight Three.js skydome + fog | adapt with rewrite | APPROVED |
 
 Excluded (do not use):
 - `D:\Tools\gamedev-tool`, `D:\Tools\tools-for-gamedev` — minimal content, no reusable skills/assets; no engine/renderer added by policy anyway.
-- `D:\Tools\shaders`, `D:\Tools\sky` — custom GLSL/WebGL sky & shaders; policy is Three.js only, no post-processing, no realtime shadows.
+- `D:\Tools\shaders` — custom GLSL/WebGL shaders for Panda3D; policy is Three.js only, no post-processing, no realtime shadows.
 - `D:\Tools\awesome-3d-assets` — CC0 list text, but linked 3D models/textures not needed (game builds all visuals from primitives); keep as discovery reference only.
 - `D:\Tools\game-assets` audio entries `surge` (GPL-3.0), `soloud`, `miniaudio`, `Tone.js`, `howler.js` — add another audio engine/runtime or unclear commercial terms; we synthesize audio in `src/audio/index.ts` via Web Audio API.
 - `gamedev-agent-skills` genres/workflows/disciplines folders — not Three.js-runner-specific; do not install wholesale (context bloat).

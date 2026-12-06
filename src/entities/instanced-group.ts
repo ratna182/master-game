@@ -98,6 +98,14 @@ export class InstancedGroup {
     this.matrixNeedsUpdate = true;
   }
 
+  /** Set instance color (zero-allocation). */
+  setColorAt(index: number, color: THREE.Color): void {
+    this.mesh.setColorAt(index, color);
+    if (this.mesh.instanceColor) {
+      this.mesh.instanceColor.needsUpdate = true;
+    }
+  }
+
   /** Update instance matrices from pool data. Call once per frame before render. */
   updateMatrices(): void {
     if (!this.matrixNeedsUpdate && this.activeCount === 0) return;

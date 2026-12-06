@@ -13,6 +13,7 @@ import * as THREE from 'three';
 export class Sky {
   private readonly scene: THREE.Scene;
   private readonly sun: THREE.Sprite;
+  private readonly sunTex: THREE.CanvasTexture;
   private readonly sunLightDir = new THREE.Vector3();
   private gradientCanvas: HTMLCanvasElement | null = null;
   private gradientCtx: CanvasRenderingContext2D | null = null;
@@ -24,16 +25,33 @@ export class Sky {
   constructor(scene: THREE.Scene) {
     this.scene = scene;
 
+    // Radial glow texture for the sun disc (generated once, no square sprite artifacts)
+    const sunCanvas = document.createElement('canvas');
+    sunCanvas.width = 128;
+    sunCanvas.height = 128;
+    const sctx = sunCanvas.getContext('2d');
+    if (sctx && typeof sctx.createRadialGradient === 'function') {
+      const rad = sctx.createRadialGradient(64, 64, 4, 64, 64, 64);
+      rad.addColorStop(0, 'rgba(255, 255, 240, 1)');
+      rad.addColorStop(0.25, 'rgba(255, 214, 120, 0.9)');
+      rad.addColorStop(0.6, 'rgba(255, 140, 60, 0.3)');
+      rad.addColorStop(1, 'rgba(255, 100, 40, 0)');
+      sctx.fillStyle = rad;
+      sctx.fillRect(0, 0, 128, 128);
+    }
+    this.sunTex = new THREE.CanvasTexture(sunCanvas);
+
     // Sun sprite (additive, glows toward the light direction)
     const sunMat = new THREE.SpriteMaterial({
+      map: this.sunTex,
       color: 0xffffff,
       transparent: true,
-      opacity: 0.9,
+      opacity: 0.95,
       blending: THREE.AdditiveBlending,
       depthWrite: false,
     });
     this.sun = new THREE.Sprite(sunMat);
-    this.sun.scale.set(24, 24, 1);
+    this.sun.scale.set(64, 64, 1);
     this.sun.position.set(0, this.skyDistance, 0);
     this.sun.visible = false;
     scene.add(this.sun);
@@ -94,6 +112,7 @@ export class Sky {
   dispose(): void {
     this.scene.remove(this.sun);
     (this.sun.material as THREE.Material).dispose();
+    this.sunTex.dispose();
     if (this.gradientTex) {
       this.gradientTex.dispose();
     }

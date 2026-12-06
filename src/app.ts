@@ -89,7 +89,7 @@ export class CityRunGame {
 
     this.obstacleGeom = new THREE.BoxGeometry(1, 1, 1);
     this.obstacleMat = new THREE.MeshStandardMaterial({
-      color: 0xff6d00,
+      color: 0xffffff,
       roughness: 0.5,
       metalness: 0.15,
       flatShading: true,
