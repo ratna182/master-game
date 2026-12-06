@@ -76,9 +76,13 @@ export class GameRenderer {
 
   resize(width: number, height: number): void {
     if (this.contextLost) return;
-    this.camera.aspect = width / height;
+    const safeW = Math.max(1, width);
+    const safeH = Math.max(1, height);
+    const aspect = safeW / safeH;
+    this.camera.aspect = aspect;
+    this.camera.fov = aspect < 1 ? Math.min(82, GAME.fov / Math.pow(aspect, 0.35)) : GAME.fov;
     this.camera.updateProjectionMatrix();
-    this.renderer.setSize(width, height);
+    this.renderer.setSize(safeW, safeH);
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, GAME.pixelRatioCap));
   }
 

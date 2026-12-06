@@ -88,9 +88,22 @@ export class CityRunGame {
     this.player = new Player(this.world.threeScene);
 
     this.obstacleGeom = new THREE.BoxGeometry(1, 1, 1);
-    this.obstacleMat = new THREE.MeshStandardMaterial({ color: 0xff00ff });
-    this.collectibleGeom = new THREE.IcosahedronGeometry(0.5, 0);
-    this.collectibleMat = new THREE.MeshStandardMaterial({ color: 0xffd600 });
+    this.obstacleMat = new THREE.MeshStandardMaterial({
+      color: 0xff6d00,
+      roughness: 0.5,
+      metalness: 0.15,
+      flatShading: true,
+    });
+    this.collectibleGeom = new THREE.CylinderGeometry(0.45, 0.45, 0.14, 8);
+    this.collectibleGeom.rotateX(Math.PI / 2);
+    this.collectibleMat = new THREE.MeshStandardMaterial({
+      color: 0xffd600,
+      emissive: 0xffa000,
+      emissiveIntensity: 0.45,
+      roughness: 0.3,
+      metalness: 0.6,
+      flatShading: true,
+    });
 
     this.obstacleGroup = new InstancedGroup(
       this.world.threeScene,
@@ -129,6 +142,15 @@ export class CityRunGame {
 
     this.input = new InputManager(canvas);
 
+    this.devOverlay = new DevOverlay();
+
+    this.audio = new AudioManager();
+
+    this.loop = new FixedLoop({
+      onSimTick: (dt) => onSimTick(this, dt),
+      onRender: (_alpha, simState) => this._onRender(simState),
+    });
+
     this.state = new StateMachine({
       onEnterBoot: () => {
         this.loop.setPaused(true);
@@ -150,15 +172,6 @@ export class CityRunGame {
         this.loop.setPaused(true);
         this.ui.show('gameover');
       },
-    });
-
-    this.devOverlay = new DevOverlay();
-
-    this.audio = new AudioManager();
-
-    this.loop = new FixedLoop({
-      onSimTick: (dt) => onSimTick(this, dt),
-      onRender: (_alpha, simState) => this._onRender(simState),
     });
 
     wireAutoPause(this.loop, () => {

@@ -75,7 +75,7 @@ export class Track {
     laneMarkerGeo.rotateX(-Math.PI / 2);
     this.laneMarkers = new THREE.InstancedMesh(
       laneMarkerGeo,
-      new THREE.MeshBasicMaterial({ color: PALETTE.neonCyan }),
+      new THREE.MeshBasicMaterial({ color: 0xffd59e }),
       this.laneMarkerCount
     );
     this.laneMarkers.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
