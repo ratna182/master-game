@@ -7,7 +7,15 @@
  */
 
 import * as THREE from 'three';
-import { FixedLoop, InputManager, GameRenderer } from './core';
+import {
+  FixedLoop,
+  InputManager,
+  GameRenderer,
+  ChaseCamera,
+  DevOverlay,
+  StateMachine,
+  type SimState,
+} from './core';
 import { World } from './world';
 import { DomUI } from './ui';
 import { lockPortrait, wireAutoPause } from './platform';
@@ -16,15 +24,25 @@ import { Player, InstancedGroup, type Obstacle, type Collectible } from './entit
 import { createGameStats, type GameStats } from './systems/game-state';
 import { MAX_OBSTACLES, MAX_COLLECTIBLES, SPAWN_AHEAD_Z } from './app/constants';
 import { onSimTick } from './app/simulation';
-import { startRun, resumeRun, showMenu } from './app/game-flow';
+import {
+  startRun as flowStartRun,
+  resumeRun as flowResumeRun,
+  showMenu as flowShowMenu,
+} from './app/game-flow';
+import { AudioManager } from './audio';
 
 export class CityRunGame {
   readonly canvas: HTMLCanvasElement;
   readonly renderer: GameRenderer;
   readonly world: World;
   readonly input: InputManager;
-  readonly ui: DomUI;
   readonly loop: FixedLoop;
+  readonly camera: ChaseCamera;
+  readonly ui: DomUI;
+  readonly devOverlay: DevOverlay;
+  readonly state: StateMachine;
+  readonly audio: AudioManager;
+
   readonly player: Player;
   readonly obstacleGroup: InstancedGroup;
   readonly collectibleGroup: InstancedGroup;
@@ -55,7 +73,14 @@ export class CityRunGame {
 
     lockPortrait();
 
-    this.renderer = new GameRenderer(canvas);
+    this.renderer = new GameRenderer(canvas, {
+      onContextLost: () => this.loop.setPaused(true),
+      onContextRestored: () => {
+        this.renderer.handleOrientationChange();
+        this.loop.setPaused(false);
+      },
+    });
+
     this.world = new World(this.renderer);
     this.world.setBiome(getBiomeAtDistance(0));
     this.currentBiomeId = 'city-rooftops';
@@ -63,7 +88,7 @@ export class CityRunGame {
     this.player = new Player(this.world.threeScene);
 
     this.obstacleGeom = new THREE.BoxGeometry(1, 1, 1);
-    this.obstacleMat = new THREE.MeshStandardMaterial({ color: 0xff5722 });
+    this.obstacleMat = new THREE.MeshStandardMaterial({ color: 0xff00ff });
     this.collectibleGeom = new THREE.IcosahedronGeometry(0.5, 0);
     this.collectibleMat = new THREE.MeshStandardMaterial({ color: 0xffd600 });
 
@@ -80,19 +105,23 @@ export class CityRunGame {
       MAX_COLLECTIBLES
     );
 
+    // Chase camera follows player X position
+    this.camera = new ChaseCamera(this.renderer.threeCamera);
+    this.camera.setTargetX(this.player.positionX);
+
     this.ui = new DomUI({
-      onPlay: () => startRun(this),
-      onResume: () => resumeRun(this),
-      onRestart: () => startRun(this),
-      onMainMenu: () => showMenu(this),
+      onPlay: () => this.handlePlay(),
+      onResume: () => this.handleResume(),
+      onRestart: () => this.handleRestart(),
+      onMainMenu: () => this.handleMainMenu(),
       onShop: () => {
         /* disabled in MVP */
       },
       onStats: () => {
         /* disabled in MVP */
       },
-      onToggleSound: () => {},
-      onToggleMusic: () => {},
+      onToggleSound: () => this.audio.toggleSound(),
+      onToggleMusic: () => this.audio.toggleMusic(),
     });
     this.ui.onLaneRequest((dir) => {
       this.player.requestLaneChange(dir);
@@ -100,41 +129,108 @@ export class CityRunGame {
 
     this.input = new InputManager(canvas);
 
+    this.state = new StateMachine({
+      onEnterBoot: () => {
+        this.loop.setPaused(true);
+        this.ui.show('menu');
+      },
+      onEnterMenu: () => {
+        this.loop.setPaused(true);
+        this.ui.show('menu');
+      },
+      onEnterPlaying: () => {
+        this.loop.setPaused(false);
+        this.ui.show('hud');
+      },
+      onEnterPaused: () => {
+        this.loop.setPaused(true);
+        this.ui.show('pause');
+      },
+      onEnterGameOver: () => {
+        this.loop.setPaused(true);
+        this.ui.show('gameover');
+      },
+    });
+
+    this.devOverlay = new DevOverlay();
+
+    this.audio = new AudioManager();
+
     this.loop = new FixedLoop({
-      onSimTick: (dt, state) => onSimTick(this, dt, state),
-      onRender: () => this._onRender(),
+      onSimTick: (dt) => onSimTick(this, dt),
+      onRender: (_alpha, simState) => this._onRender(simState),
     });
 
     wireAutoPause(this.loop, () => {
-      if (this.ui.screen === 'hud') this.ui.show('pause');
+      if (this.state.isPlaying) {
+        this.state.pause();
+      }
     });
 
     window.addEventListener('resize', () => this._onResize());
+    window.addEventListener('orientationchange', () => {
+      this.renderer.handleOrientationChange();
+    });
     this._onResize();
 
     this.loop.start();
-    this.loop.setPaused(true);
-    this.ui.show('menu');
+    this.state.transition('menu');
   }
+
+  /* ---------- game flow handlers ---------- */
+
+  private handlePlay(): void {
+    this.audio.init();
+    flowStartRun(this);
+    this.state.startGame();
+  }
+
+  private handleResume(): void {
+    flowResumeRun(this);
+    this.state.resume();
+  }
+
+  private handleRestart(): void {
+    flowStartRun(this);
+    this.state.startGame();
+  }
+
+  private handleMainMenu(): void {
+    flowShowMenu(this);
+    this.state.returnToMenu();
+  }
+
+  /* ---------- core loop ---------- */
 
   private _onResize(): void {
     const { clientWidth: w, clientHeight: h } = this.canvas;
     this.renderer.resize(w, h);
   }
 
-  private _onRender(): void {
-    this.ui.updateHUD(
-      this.stats.score,
-      this.stats.coins,
-      this.stats.multiplier,
-      this.stats.shieldActive
-    );
+  private _onRender(simState: SimState): void {
+    // Camera damped follow of player X
+    this.camera.update(simState.deltaTime);
+
+    // Dev overlay (FPS, draw calls, triangles)
+    this.devOverlay.tick(this.renderer.drawCalls, this.renderer.triangles);
+
+    // UI HUD update
+    if (this.state.isPlaying) {
+      this.ui.updateHUD(
+        this.stats.score,
+        this.stats.coins,
+        this.stats.multiplier,
+        this.stats.shieldActive
+      );
+    }
+
     this.renderer.render();
   }
 
   dispose(): void {
     this.loop.stop();
     this.ui.destroy();
+    this.devOverlay.destroy();
     this.world.dispose();
     this.player.dispose();
     this.obstacleGroup.dispose();

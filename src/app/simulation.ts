@@ -5,7 +5,6 @@
  */
 
 import { CityRunGame } from '../app';
-import { type SimState } from '../core';
 import { SPAWN_AHEAD_Z, DESPAWN_BEHIND_Z, LANE_SPACING } from './constants';
 import { getBiomeAtDistance } from '../config';
 import {
@@ -23,17 +22,24 @@ import {
   activateShield,
   deactivateShield,
   setGameOver,
-  canRevive,
+  updateStats,
 } from '../systems/game-state';
 import type { Collectible } from '../entities';
 
-export function onSimTick(game: CityRunGame, dt: number, _state: SimState): void {
+export function onSimTick(game: CityRunGame, dt: number): void {
+  // Advance simulation clock and ramp speed/difficulty over time
+  game.stats = updateStats(game.stats, dt, game.loop.stateReadonly.elapsedSeconds);
+
   const intent = game.input.consumeIntent();
 
   if (intent.laneChange !== 0) {
     game.player.requestLaneChange(intent.laneChange as -1 | 1);
+    game.audio.playSfx('laneChange');
   }
-  if (intent.jump) game.player.jump();
+  if (intent.jump) {
+    game.player.jump();
+    game.audio.playSfx('jump');
+  }
   if (intent.slide) game.player.slide();
 
   const distanceThisTick = game.stats.speed * dt;
@@ -197,15 +203,9 @@ export function onSimTick(game: CityRunGame, dt: number, _state: SimState): void
       }
     } else {
       game.stats = setGameOver(game.stats);
+      game.audio.playSfx('gameOver');
       game.loop.setPaused(true);
-      const canReviveFlag = canRevive(game.stats);
-      game.ui.setGameOver(
-        game.stats.score,
-        game.stats.bestScore,
-        canReviveFlag,
-        game.stats.revivesUsed
-      );
-      game.ui.show('gameover');
+      game.state.gameOver();
       return;
     }
   }
@@ -239,6 +239,7 @@ function onCollect(game: CityRunGame, col: Collectible): void {
     case 'coin':
       game.stats = addCoins(game.stats, 1);
       game.stats = addScore(game.stats, col.value);
+      game.audio.playSfx('coin');
       break;
     case 'gem':
       game.stats = addGems(game.stats, 1);
@@ -246,6 +247,7 @@ function onCollect(game: CityRunGame, col: Collectible): void {
       break;
     case 'shield':
       game.stats = activateShield(game.stats);
+      game.audio.playSfx('shield');
       break;
     case 'multiplier':
       game.stats = activateMultiplier(game.stats, game.loop.stateReadonly.elapsedSeconds, 8);

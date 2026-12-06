@@ -70,6 +70,16 @@ export class BiomeManager {
     this.scene.add(ambient);
     this.createdObjects.push(ambient);
 
+    // Hemisphere light (sky/ground fill)
+    const hemi = new THREE.HemisphereLight(
+      biome.hemisphereLightColor as string,
+      biome.hemisphereLightColor as string,
+      biome.hemisphereLightIntensity
+    );
+    hemi.name = 'hemisphere-light';
+    this.scene.add(hemi);
+    this.createdObjects.push(hemi);
+
     // Directional light
     const dir = new THREE.DirectionalLight(
       biome.directionalLightColor as string,

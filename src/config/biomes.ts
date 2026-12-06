@@ -17,6 +17,8 @@ export interface BiomeConfig {
   fogFar: number;
   ambientLightColor: ColorRepresentation;
   ambientLightIntensity: number;
+  hemisphereLightColor: ColorRepresentation;
+  hemisphereLightIntensity: number;
   directionalLightColor: ColorRepresentation;
   directionalLightIntensity: number;
   directionalLightPosition: [number, number, number];
@@ -36,6 +38,8 @@ export const BIOMES: BiomeConfig[] = [
     fogFar: 400,
     ambientLightColor: '#FFFFFF',
     ambientLightIntensity: 0.4,
+    hemisphereLightColor: '#4A1C6C',
+    hemisphereLightIntensity: 0.3,
     directionalLightColor: '#FFB74D',
     directionalLightIntensity: 1.0,
     directionalLightPosition: [10, 20, 10],
@@ -52,6 +56,8 @@ export const BIOMES: BiomeConfig[] = [
     fogFar: 450,
     ambientLightColor: '#FFFFFF',
     ambientLightIntensity: 0.5,
+    hemisphereLightColor: '#2E7D32',
+    hemisphereLightIntensity: 0.3,
     directionalLightColor: '#4CAF50',
     directionalLightIntensity: 0.9,
     directionalLightPosition: [5, 15, 5],
@@ -68,6 +74,8 @@ export const BIOMES: BiomeConfig[] = [
     fogFar: 500,
     ambientLightColor: '#FFFFFF',
     ambientLightIntensity: 0.6,
+    hemisphereLightColor: '#00E676',
+    hemisphereLightIntensity: 0.4,
     directionalLightColor: '#B2EBF2',
     directionalLightIntensity: 1.1,
     directionalLightPosition: [-10, 25, -10],

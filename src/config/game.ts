@@ -58,7 +58,7 @@ export const GAME = {
 
   // Fixed timestep
   fixedDeltaTime: 1 / 60,
-  maxSubSteps: 3,
+  maxSubSteps: 5,
 
   // Render
   pixelRatioCap: 2,
@@ -67,6 +67,7 @@ export const GAME = {
   fov: 60,
   cameraZ: -12,
   cameraY: 3,
+  cameraDamping: 10, // per-second damping for damped follow
 } as const;
 
 export type DifficultyTier = 'easy' | 'medium' | 'hard';

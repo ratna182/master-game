@@ -89,6 +89,7 @@ export class FixedLoop {
       let subSteps = 0;
       while (this.accumulator >= GAME.fixedDeltaTime && subSteps < GAME.maxSubSteps) {
         this.callbacks.onSimTick(GAME.fixedDeltaTime, this.state);
+        this.state.elapsedSeconds += GAME.fixedDeltaTime;
         this.accumulator -= GAME.fixedDeltaTime;
         subSteps++;
       }

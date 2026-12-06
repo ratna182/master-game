@@ -1,0 +1,23 @@
+# City Run — Approved External Resources
+
+Audit of local repos under `D:\Tools\` (read-only). One row per useful item.
+Blank `APPROVED` = not yet cleared; fill only after the item is recorded in `docs/CREDITS.md`.
+
+| id | source repo + exact file path | what it is | helps which session | license (SPDX) | commercial use on Google Play allowed? attribution needed? | mobile perf risk (low/med/high) + why | recommendation (reference only / adapt with rewrite / copy as-is) | APPROVED |
+|---|---|---|---|---|---|---|---|---|
+| threejs-sky | `D:\Tools\threejs\examples\jsm\objects\Sky.js` | Preetham analytic skydome (ShaderMaterial, uniforms, `WebGLRenderTarget`) | sky / background look for city-rooftops sunset | MIT | Yes; no attribution required | low — studied only, not bundled; we render procedural fog + `scene.background` | reference only | |
+| threejs-instancing | `D:\Tools\threejs\examples\jsm\objects\` | InstancedMesh usage patterns (`setMatrixAt`, `instanceMatrix.needsUpdate`, off-screen cull) | `src/entities/instanced-group.ts` pool + matrix updates | MIT | Yes; no attribution required | low — study only; our `InstancedGroup` already implements pooling | reference only | |
+| threejs-materials-lighting | `D:\Tools\gamedev-agent-skills\skills\web-engines\threejs-materials-lighting\SKILL.md` | three.js r187 material/light workflow: `MeshStandardMaterial`, hemisphere + directional key, tone mapping, sRGB textures | lighting/biome swap in `src/world/biome-manager.ts` | CC-BY-4.0 (skill text) | Yes; attribution required | low — guidance only, no code copied | reference only | |
+| pixelfx-skill | `D:\Tools\pixelfx\skills\pixelfx\SKILL.md` | Pixel-art VFX authoring loop (draft/render/refine), 244 effects, palette/seed/flip knobs | coin/pickup sparkle design reference | MIT | Yes; no attribution required | low — skill text only; game uses Three.js primitives, not pixel sprites | reference only | |
+| jsfxr | `D:\Tools\game-assets\data\entries.json#chr15m/jsfxr` (`https://github.com/chr15m/jsfxr`) | Browser retro SFX generator (sfxr port) for jumps/coins/hits/lasers | procedural SFX tuning reference | Unlicense | Yes; no attribution required | low — study only; our `src/audio/index.ts` synthesizes audio via Web Audio API | reference only | |
+| freesound | `D:\Tools\game-assets\data\entries.json#freesound` (`https://freesound.org/`) | Community SFX library; filter CC0 / CC-BY-4.0 for commercial | coin / jump / shield / game-over SFX source if we replace procedural audio | Per sound (CC0 / CC-BY-4.0 / CC-BY-NC-4.0) | CC0 yes; CC-BY yes with attribution; CC-BY-NC no | low — per-asset decision; not bundled yet | reference only | |
+| google-fonts | `D:\Tools\game-assets\data\entries.json#google/fonts` (`https://github.com/google/fonts`) | All Google Fonts families as source; per-folder license (OFL-1.1 / Apache-2.0 / UFL) | bundled local font for HUD/menus (offline-capable) | Per family (OFL-1.1 / Apache-2.0 / UFL) | Yes for OFL-1.1/Apache-2.0/UFL; check per family | low — font subset bundled; not yet selected | reference only | |
+| departure-mono | `D:\Tools\game-assets\data\entries.json#rektdeckard/departure-mono` (`https://github.com/rektdeckard/departure-mono`) | Retro-futuristic monospaced pixel font for HUD/terminals | HUD digit font candidate | OFL-1.1 (font) / MIT (site) | Yes; no attribution required (OFL) | low — small pixel font, low KB | adapt with rewrite | |
+| fusion-pixel-font | `D:\Tools\game-assets\data\entries.json#TakWolf/fusion-pixel-font` (`https://github.com/TakWolf/fusion-pixel-font`) | Open pixel font covering CJK + Latin, 8/10/12 px sizes | CJK locale HUD font candidate | OFL-1.1 (font) / MIT (build code) | Yes; no attribution required (OFL) | low — small pixel font, low KB | adapt with rewrite | |
+
+Excluded (do not use):
+- `D:\Tools\gamedev-tool`, `D:\Tools\tools-for-gamedev` — minimal content, no reusable skills/assets; no engine/renderer added by policy anyway.
+- `D:\Tools\shaders`, `D:\Tools\sky` — custom GLSL/WebGL sky & shaders; policy is Three.js only, no post-processing, no realtime shadows.
+- `D:\Tools\awesome-3d-assets` — CC0 list text, but linked 3D models/textures not needed (game builds all visuals from primitives); keep as discovery reference only.
+- `D:\Tools\game-assets` audio entries `surge` (GPL-3.0), `soloud`, `miniaudio`, `Tone.js`, `howler.js` — add another audio engine/runtime or unclear commercial terms; we synthesize audio in `src/audio/index.ts` via Web Audio API.
+- `gamedev-agent-skills` genres/workflows/disciplines folders — not Three.js-runner-specific; do not install wholesale (context bloat).
