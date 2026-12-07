@@ -1,42 +1,32 @@
 {
-  "name": "game-inter",
-  "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
+  "name": "village-run",
+  "version": "0.1.0",
+  "description": "3-lane endless runner in voxel art style for Android",
+  "private": true,
   "scripts": {
-    "start": "vite",
+    "dev": "vite",
+    "dev:host": "vite --host",
     "build": "vite build",
-    "test": "vite test",
-    "eject": "vite eject"
+    "preview": "vite preview",
+    "preview:host": "vite preview --host",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint . --ext .ts",
+    "test": "vitest run",
+    "compare": "vitest run --project compare"
   },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
-  "type": "commonjs",
   "dependencies": {
-    "@capacitor/android": "^9.0.0",
-    "@capacitor/cli": "^9.0.0",
-    "@capacitor/core": "^9.0.0",
-    "@dimforge/rapier3d-compat": "^0.21.0",
-    "@types/three": "^0.187.0",
-    "pixi.js": "^8.0.0",
-    "postprocessing": "^6.39.6",
-    "three": "^0.187.0"
-  },
-  "browserslist": {
-    "production": [
-      ">0.2%",
-      "not dead",
-      "not op_mini all"
-    ],
-    "development": [
-      "last chrome version",
-      "last firefox version",
-      "last safari version"
-    ]
+    "three": "0.176.0"
   },
   "devDependencies": {
-    "typescript": "^7.0.2",
-    "vite": "^5.2.0"
+    "@types/three": "^0.187.0",
+    "@typescript-eslint/eslint-plugin": "^7.0.0",
+    "@typescript-eslint/parser": "^7.0.0",
+    "eslint": "^8.57.0",
+    "eslint-config-prettier": "^9.1.0",
+    "eslint-plugin-prettier": "^5.1.0",
+    "prettier": "^3.2.0",
+    "typescript": "^5.4.5",
+    "vite": "^5.2.0",
+    "vitest": "^1.6.0"
   }
 }

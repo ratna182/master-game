@@ -1,0 +1,17 @@
+export const VOXEL_SIZE = 0.125;
+export const LANE_WIDTH_VOXELS = 24;
+export const LANE_WIDTH_UNITS = LANE_WIDTH_VOXELS * VOXEL_SIZE;
+export const RUNNER_HEIGHT_VOXELS = 14;
+export const RUNNER_HEIGHT_UNITS = RUNNER_HEIGHT_VOXELS * VOXEL_SIZE;
+export const FENCE_DIMENSIONS = { w: 20, h: 8, d: 4 };
+export const STONE_WALL_DIMENSIONS = { w: 20, h: 28, d: 6 };
+export const HAY_WAGON_DIMENSIONS = { w: 20, h: 22, d: 70 };
+export const BRIDGE_GAP_DIMENSIONS = { w: 24, d: 24 };
+export const BLUEBERRY_SIZE_VOXELS = 6;
+export const COTTAGE_WIDTH_MIN_VOXELS = 40;
+export const COTTAGE_WIDTH_MAX_VOXELS = 60;
+export const SIM_TICK_SECONDS = 1 / 60;
+export const MAX_STEPS_PER_FRAME = 5;
+export const SPEED_START_UNITS_PER_S = 14;
+export const SPEED_END_UNITS_PER_S = 32;
+export const DIFFICULTY_RAMP_SECONDS = 240;

@@ -1,0 +1,7 @@
+dist/
+node_modules/
+android/
+shots/
+assets-src/
+reference/
+.git/

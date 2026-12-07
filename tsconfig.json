@@ -1,53 +1,22 @@
 {
   "compilerOptions": {
     "target": "ES2022",
-    
     "lib": ["ES2022", "DOM", "DOM.Iterable"],
     "module": "ESNext",
     "moduleResolution": "bundler",
     "strict": true,
     "noUncheckedIndexedAccess": true,
+    "noImplicitOverride": true,
+    "noPropertyAccessFromIndexSignature": true,
     "esModuleInterop": true,
-    "allowJs": true,
+    "allowJs": false,
     "skipLibCheck": true,
     "forceConsistentCasingInFileNames": true,
     "resolveJsonModule": true,
     "declaration": true,
     "outDir": "./dist",
-    "rootDir": "./src",
-    "paths": {
-      "*": ["./src/*"]
-    }
+    "rootDir": "./src"
   },
-  "include": ["src"],
-  "exclude": [
-    "node_modules",
-    "src/**/*.check.ts",
-    "dist",
-    "android",
-    "godot",
-    "3d-game-shaders-for-beginners",
-    "pixelfx",
-    "recastnavigation",
-    "awesome-GameDev-tool",
-    "awesome-game-assets",
-    "awesome-gamedev-agent-skills",
-    "web-engine",
-    "san_verde",
-    "spark-engine",
-    "ponlai",
-    "dark-strands",
-    "snowflow_game",
-    "sky",
-    "sandbox-world",
-    "glTF-Sample-Assets",
-    "awesome-3d-assets",
-    "physics-playground",
-    "DraggableRigidBody",
-    "kinetic-lab",
-    "PhysX-Studio",
-    "react-postprocessing",
-    "react-three-fiber",
-    "Threejs-realistic-rendering"
-  ]
+  "include": ["src", "dev"],
+  "exclude": ["node_modules", "dist", "android", "shots", "assets-src", "reference"]
 }

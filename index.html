@@ -4,13 +4,13 @@
     <meta charset="utf-8" />
     <meta
       name="viewport"
-      content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content"
+      content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content, maximum-scale=1, user-scalable=no"
     />
     <meta name="theme-color" media="(prefers-color-scheme: light)" content="#1a1a2e" />
     <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#1a1a2e" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="mobile-web-app-capable" content="yes" />
-    <title>Chicken Road 3D Runner</title>
+    <title>Village Run</title>
     <style>
       * {
         margin: 0;
@@ -22,7 +22,8 @@
         -webkit-text-size-adjust: 100%;
         overscroll-behavior: none;
       }
-      html, body {
+      html,
+      body {
         height: 100%;
         height: 100dvh;
       }
@@ -38,7 +39,8 @@
         margin: 0 auto;
         touch-action: none;
       }
-      button, select {
+      button,
+      select {
         touch-action: manipulation;
         user-select: none;
         -webkit-user-select: none;
@@ -50,74 +52,37 @@
       button:active {
         transform: scale(0.97);
       }
-      .ui-overlay {
-        position: absolute;
+      #game-root {
+        position: relative;
         width: 100%;
         height: 100%;
-        pointer-events: none;
       }
-      .ui-panel {
+      #debug-overlay,
+      #error-overlay {
         position: absolute;
+        pointer-events: none;
+        left: 8px;
+        font-family: monospace;
+        font-size: 12px;
+        line-height: 1.4;
+        z-index: 50;
+      }
+      #error-overlay {
+        top: 50%;
+        transform: translateY(-50%);
         pointer-events: auto;
-        background: rgba(0, 0, 0, 0.7);
+        background: rgba(26, 26, 46, 0.9);
+        border: 1px solid #d9363e;
         border-radius: 8px;
         padding: 16px;
         color: #fff;
-        font-size: 20px;
+        max-width: 90vw;
+        word-wrap: break-word;
       }
-      #scorePanel {
-        left: 20px;
-        top: 20px;
-        width: 180px;
-      }
-      #highScorePanel {
-        right: 20px;
-        top: 20px;
-        width: 120px;
-        text-align: right;
-      }
-      #livesPanel {
-        left: 20px;
-        top: 60px;
-      }
-      #startPanel {
-        left: 0;
-        right: 0;
-        top: 0;
-        bottom: 0;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        background: rgba(0, 0, 0, 0.8);
-        pointer-events: auto;
-      }
-      #gameOverPanel {
-        left: 0;
-        right: 0;
-        top: 0;
-        bottom: 0;
-        display: none;
-        align-items: center;
-        justify-content: center;
-        background: rgba(0, 0, 0, 0.8);
-        pointer-events: auto;
-      }
-      #gameOverPanel.active {
-        display: flex;
-      }
-      button {
-        font-size: 20px;
-        padding: 12px 24px;
-        background: #ffd700;
-        color: #000;
-        border: none;
-        border-radius: 4px;
-        cursor: pointer;
-        pointer-events: auto;
-      }
-      button:focus-visible {
-        outline: 2px solid #fff;
-        outline-offset: 2px;
+      #debug-overlay {
+        top: 8px;
+        color: #ffc83d;
+        text-shadow: 0 0 4px rgba(0, 0, 0, 0.8);
       }
       @media (pointer: coarse) {
         body {
@@ -128,6 +93,8 @@
   </head>
   <body>
     <div id="game-root"></div>
+    <div id="debug-overlay" hidden></div>
+    <div id="error-overlay" hidden></div>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>
