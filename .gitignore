@@ -29,3 +29,7 @@ PhysX-Studio/
 react-postprocessing/
 react-three-fiber/
 Threejs-realistic-rendering/
+
+# Aset mentah dan hasil screenshot (tidak di-commit)
+assets-src/
+shots/
