@@ -1,19 +1,72 @@
 import * as THREE from 'three';
+import { parseVoxelModel } from '../voxel/model';
+import { buildModelGroup } from '../voxel/factory';
+
+const VOXEL_TEST_MODEL = `
+id: voxel-test
+voxelSize: 0.125
+palette:
+  g #4CC93A
+  d #8A5A3C
+  c #FFC83D emissive
+part body pivot 0 0 0 offset 0 0 0
+layer
+gggggg
+gdggdg
+gdggdg
+gdccdg
+gdggdg
+gggggg
+---
+gggggg
+gdccdg
+gdccdg
+gdccdg
+gdccdg
+gggggg
+---
+gggggg
+gdggdg
+gdggdg
+gdccdg
+gdggdg
+gggggg
+---
+gggggg
+gdggdg
+gdggdg
+gdccdg
+gdggdg
+gggggg
+---
+gggggg
+gdggdg
+gdggdg
+gdccdg
+gdggdg
+gggggg
+---
+gggggg
+gdggdg
+gdggdg
+gdccdg
+gdggdg
+gggggg
+`;
 
 export class ModelViewer {
   private scene: THREE.Scene;
   private camera: THREE.PerspectiveCamera;
   private renderer: THREE.WebGLRenderer;
   private container: HTMLElement;
-  private mesh: THREE.Mesh | null = null;
+  private group: THREE.Group | null = null;
   private turntableAngle = 0;
   private paused = false;
   private rafId: number | null = null;
 
   private backgroundColor: THREE.Color = new THREE.Color(0x1a1a2e);
-  private wireframe = false;
 
-  constructor(containerId: string = 'game-root') {
+  constructor(containerId: string = 'game-root', viewerId: string | null = null) {
     const container = document.getElementById(containerId);
     if (!container) {
       throw new Error(`Container ${containerId} not found`);
@@ -37,30 +90,55 @@ export class ModelViewer {
     this.renderer.setPixelRatio(Math.min(Math.max(window.devicePixelRatio ?? 1, 1), 2));
     container.appendChild(this.renderer.domElement);
 
-    this.createPlaceholderContent();
-    this.createUI();
-
-    this.animate();
-  }
-
-  private createPlaceholderContent(): void {
-    const geometry = new THREE.BoxGeometry(2, 2, 2);
-    const material = new THREE.MeshStandardMaterial({ color: 0xffc83d, vertexColors: false });
-    this.mesh = new THREE.Mesh(geometry, material);
-    this.scene.add(this.mesh);
-
-    const grid = new THREE.GridHelper(20, 20, 0x4cc93a, 0x8c8a99);
-    this.scene.add(grid);
-
     const light = new THREE.DirectionalLight(0xffffff, 1);
     light.position.set(5, 10, 5);
     this.scene.add(light);
 
     const hemi = new THREE.HemisphereLight(0x8ec5ff, 0xe9c4e8, 0.5);
     this.scene.add(hemi);
+
+    if (viewerId === 'voxel-test') {
+      this.setupVoxelTest();
+    } else {
+      this.setupDefaultCube();
+    }
+
+    this.animate();
   }
 
-  private createUI(): void {
+  private setupDefaultCube(): void {
+    const geometry = new THREE.BoxGeometry(2, 2, 2);
+    const material = new THREE.MeshStandardMaterial({ color: 0xffc83d });
+    const mesh = new THREE.Mesh(geometry, material);
+    this.scene.add(mesh);
+
+    const grid = new THREE.GridHelper(20, 20, 0x4cc93a, 0x8c8a99);
+    this.scene.add(grid);
+
+    this.addUi('MODEL VIEWER (cube)', false);
+  }
+
+  private setupVoxelTest(): void {
+    let model: ReturnType<typeof parseVoxelModel>;
+    try {
+      model = parseVoxelModel(VOXEL_TEST_MODEL);
+    } catch (e) {
+      console.error('Failed to parse voxel test model:', e);
+      this.setupDefaultCube();
+      return;
+    }
+
+    const group = buildModelGroup(model);
+    this.group = group;
+    this.scene.add(group);
+
+    const grid = new THREE.GridHelper(20, 20, 0x4cc93a, 0x8c8a99);
+    this.scene.add(grid);
+
+    this.addUi('MODEL VIEWER (voxel-test)', true);
+  }
+
+  private addUi(title: string, hasEmissive: boolean): void {
     const panel = document.createElement('div');
     panel.style.position = 'absolute';
     panel.style.top = '16px';
@@ -76,12 +154,12 @@ export class ModelViewer {
     panel.style.zIndex = '100';
     panel.style.pointerEvents = 'auto';
 
-    const title = document.createElement('div');
-    title.textContent = 'MODEL VIEWER';
-    title.style.marginBottom = '8px';
-    title.style.fontWeight = 'bold';
-    title.style.color = '#ffc83d';
-    panel.appendChild(title);
+    const titleEl = document.createElement('div');
+    titleEl.textContent = title;
+    titleEl.style.marginBottom = '8px';
+    titleEl.style.fontWeight = 'bold';
+    titleEl.style.color = '#ffc83d';
+    panel.appendChild(titleEl);
 
     const toggleBg = document.createElement('button');
     toggleBg.textContent = 'Toggle Background';
@@ -91,13 +169,14 @@ export class ModelViewer {
     toggleBg.onclick = () => this.toggleBackground();
     panel.appendChild(toggleBg);
 
-    const toggleWireframe = document.createElement('button');
-    toggleWireframe.textContent = 'Toggle Wireframe';
-    toggleWireframe.style.display = 'block';
-    toggleWireframe.style.marginBottom = '8px';
-    toggleWireframe.onclick = () => this.toggleWireframe();
-    panel.appendChild(toggleWireframe);
-    this.updateTriCount();
+    if (hasEmissive) {
+      const toggleEmissive = document.createElement('button');
+      toggleEmissive.textContent = 'Toggle Emissive';
+      toggleEmissive.style.display = 'block';
+      toggleEmissive.style.marginBottom = '8px';
+      toggleEmissive.onclick = () => this.toggleEmissive();
+      panel.appendChild(toggleEmissive);
+    }
 
     const togglePause = document.createElement('button');
     togglePause.textContent = 'Pause';
@@ -108,7 +187,7 @@ export class ModelViewer {
 
     const triCount = document.createElement('div');
     triCount.id = 'viewer-tri-count';
-    triCount.textContent = 'Triangles: 12';
+    triCount.textContent = 'Triangles: 0';
     triCount.style.marginTop = '8px';
     panel.appendChild(triCount);
 
@@ -136,24 +215,13 @@ export class ModelViewer {
     }
   }
 
-  private toggleWireframe(): void {
-    this.wireframe = !this.wireframe;
-    if (this.mesh) {
-      const material = this.mesh.material;
-      if (!Array.isArray(material)) {
-        (material as unknown as { wireframe: boolean }).wireframe = this.wireframe;
+  private toggleEmissive(): void {
+    if (this.group === null) return;
+    this.group.traverse((obj) => {
+      if (obj instanceof THREE.Mesh && obj.name.includes('emissive')) {
+        obj.visible = !obj.visible;
       }
-      this.updateTriCount();
-    }
-  }
-
-  private updateTriCount(): void {
-    const el = document.getElementById('viewer-tri-count');
-    if (!el || !this.mesh) return;
-    const geometry = this.mesh.geometry;
-    const posAttr = geometry.attributes['position'];
-    const count = posAttr ? posAttr.count : 0;
-    el.textContent = `Triangles: ${Math.floor(count / 3)}`;
+    });
   }
 
   private togglePause(): void {
@@ -163,17 +231,23 @@ export class ModelViewer {
   private animate = (): void => {
     if (!this.paused) {
       this.turntableAngle += 0.01;
-      if (this.mesh) {
-        this.mesh.rotation.y = this.turntableAngle;
-        this.mesh.rotation.x = Math.sin(this.turntableAngle) * 0.2;
-      }
       const radius = 10;
       this.camera.position.x = Math.sin(this.turntableAngle) * radius;
       this.camera.position.z = Math.cos(this.turntableAngle) * radius;
       this.camera.lookAt(0, 0, 0);
+
+      if (this.group !== null) {
+        this.group.rotation.y = this.turntableAngle * 0.5;
+      }
     }
 
     this.renderer.render(this.scene, this.camera);
+
+    const triEl = document.getElementById('viewer-tri-count');
+    if (triEl !== null) {
+      triEl.textContent = `Triangles: ${this.renderer.info.render.triangles}`;
+    }
+
     this.rafId = requestAnimationFrame(this.animate);
   };
 

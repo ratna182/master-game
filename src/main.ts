@@ -31,7 +31,7 @@ void viewer;
 
 if (viewerId) {
   stateMachine.transition('menu');
-  viewer = new ModelViewer();
+  viewer = new ModelViewer('game-root', viewerId);
   debugOverlay.destroy();
 } else {
   stateMachine.transition('boot');
