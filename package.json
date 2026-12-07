@@ -1,0 +1,42 @@
+{
+  "name": "game-inter",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "start": "vite",
+    "build": "vite build",
+    "test": "vite test",
+    "eject": "vite eject"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "@capacitor/android": "^9.0.0",
+    "@capacitor/cli": "^9.0.0",
+    "@capacitor/core": "^9.0.0",
+    "@dimforge/rapier3d-compat": "^0.21.0",
+    "@types/three": "^0.187.0",
+    "pixi.js": "^8.0.0",
+    "postprocessing": "^6.39.6",
+    "three": "^0.187.0"
+  },
+  "browserslist": {
+    "production": [
+      ">0.2%",
+      "not dead",
+      "not op_mini all"
+    ],
+    "development": [
+      "last chrome version",
+      "last firefox version",
+      "last safari version"
+    ]
+  },
+  "devDependencies": {
+    "typescript": "^7.0.2",
+    "vite": "^5.2.0"
+  }
+}
