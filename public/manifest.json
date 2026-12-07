@@ -1,0 +1,47 @@
+{
+  "name": "Village Run",
+  "short_name": "Village Run",
+  "description": "3-lane endless runner in voxel art style",
+  "start_url": ".",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#1a1a2e",
+  "theme_color": "#1a1a2e",
+  "icons": [
+    {
+      "src": "assets/ui/app-icon-1024.png",
+      "sizes": "1024x1024",
+      "type": "image/png"
+    },
+    {
+      "src": "assets/ui/app-icon-1024.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "assets/ui/app-icon-1024.png",
+      "sizes": "256x256",
+      "type": "image/png"
+    },
+    {
+      "src": "assets/ui/app-icon-1024.png",
+      "sizes": "128x128",
+      "type": "image/png"
+    },
+    {
+      "src": "assets/ui/app-icon-1024.png",
+      "sizes": "64x64",
+      "type": "image/png"
+    },
+    {
+      "src": "assets/ui/app-icon-1024.png",
+      "sizes": "32x32",
+      "type": "image/png"
+    },
+    {
+      "src": "assets/ui/app-icon-1024.png",
+      "sizes": "16x16",
+      "type": "image/png"
+    }
+  ]
+}
