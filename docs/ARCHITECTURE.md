@@ -1,36 +1,29 @@
 # ARCHITECTURE — Village Run
 
-Satu halaman: folder, tanggung jawab modul, dan aliran data.
+One page: folders, module responsibilities, data flow.
 
-## Folder dan tanggung jawab
+## Folders and module responsibilities
 
-| Folder | Tanggung jawab |
+| Folder | Responsibility |
 |---|---|
-| `core/` | Game loop, fixed-timestep (1/60), input (swipe + keyboard), state machine (menu/play/pause/game-over). |
-| `voxel/` | Model data voxel (grid bertingkat terindeks palet), mesh builder, hidden-face culling, ambient occlusion per-vertex. |
-| `world/` | Jalur 3 jalur, BiomeConfig, prop, chunk, pemuatan dan pemadamkan chunk. |
-| `entities/` | Pelari, halangan, kolektibel (entitas dalam ruang jalur). |
-| `systems/` | Gerakan, tabrakan lane-space AABB, spawn pola, difficulty (kecepatan 14 → 32). |
-| `ui/` | Overlay DOM: menu, HUD, pause, game over. Font offline, safe-area, sentuh 48px. |
-| `audio/` | Suara (opsional). |
-| `config/` | voxel.ts (skala), palette.ts (palet per bioma), biome config, difficulty. |
-| `platform/` | Wrapper Capacitor, native safety (setiap panggilan plugin guarded `isNativePlatform()`). |
-| `dev/` | Debug overlay (`?debug=1`), screenshot deterministik (`?shot=`), model viewer (`?viewer=`). |
+| `core/` | Loop, timestep, input, state machine. |
+| `voxel/` | Data model, mesh builder, culling, AO. |
+| `world/` | Path, biome, prop, chunk. |
+| `entities/` | Runner, obstacles, collectibles. |
+| `systems/` | Movement, collision, spawn, difficulty. |
+| `ui/` | DOM overlay, screens, HUD. |
+| `audio/` | Sound (optional). |
+| `config/` | voxel.ts, palette.ts, biome config, difficulty. |
+| `platform/` | Capacitor wrapper, native safety. |
+| `dev/` | Debug overlay, shot, viewer. |
 
-## Aturan rendering
-- Model = DATA (grid terindeks palet), di-mesh dalam kode.
-- Hidden-face culling + AO per-vertex. Vertex colors only; tidak ada tekstur (kecuali logo/ikon DOM).
-- Gabungkan mesh per model/chunk. InstancedMesh untuk model berulang.
-- Voxel emisif: bagian terpisah (unlit).
-- Cahaya: hemisphere + satu directional, hangat alami, tidak ada bayangan realtime (blob shadow), kabut = warna horizon bioma, tidak ada post-processing.
-
-## Aliran data
-1. `core/` menempatkan state machine dan loop. Setiap tick (1/60): input → `systems/` (gerakan, spawn, difficulty) → tabrakan AABB → update `entities/`.
-2. `world/` menyediakan chunk dan prop untuk `entities/` dan `voxel/`.
-3. `voxel/` membangun mesh dari data palet, kemudian Three.js merender.
-4. `ui/` membaca state game dari `core/` dan menggambar overlay DOM.
-5. Render terpisah dari sim dengan interpolasi; identik pada 60/90/120 Hz. Nol alokasi dalam loop frame; pool untuk yang di-spawn.
+## Data flow
+1. `core/` runs the fixed-timestep sim (1/60). Each tick: input → `systems/` (movement, spawn, difficulty) → lane-space AABB collision → update `entities/`.
+2. `world/` supplies chunks and props to `entities/` and `voxel/`.
+3. `voxel/` builds meshes from palette-indexed grid data; Three.js renders.
+4. `ui/` reads game state from `core/` and draws the DOM overlay.
+5. Render is separate from sim with interpolation; identical at 60/90/120 Hz. Zero allocations in the frame loop; pools for spawned objects.
 
 ## Native / Android
-- Setiap panggilan plugin Capacitor di `platform/` guarded `Capacitor.isNativePlatform()`, non-fatal. Kegagalan plugin tidak menghentikan game.
-- Overlay kesalahan layar (window.onerror, unhandledrejection, shader, context lost) diaktifkan `?debug=1` dan build native.
+- Every Capacitor plugin call in `platform/` is guarded (`Capacitor.isNativePlatform()`) and non-fatal.
+- Plugin failure never stops the game from starting.

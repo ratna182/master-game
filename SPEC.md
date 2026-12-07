@@ -1,7 +1,8 @@
 # SPEC — Village Run
 
-Working title: **Village Run** — a 3-lane endless runner in VOXEL ART style for Android.
-Stack: Three.js + TypeScript (strict) + Vite. No other engine or framework. Nothing from any previous project applies here.
+Project: Village Run — a 3-lane endless runner in VOXEL ART style for Android.
+Stack: Three.js + TypeScript (strict) + Vite. No other engine or framework.
+Visual targets are in /reference: style-ref.jpg (private mood reference only), gameplay.png, character.png, character-poses.png, obstacles.png, collectibles.png, env-harvest.png, env-winter.png, ui-kit.png, logo.png, app-icon.png.
 
 ## 1. Release scope
 - Portrait only.
@@ -20,15 +21,15 @@ Stack: Three.js + TypeScript (strict) + Vite. No other engine or framework. Noth
 - Fence posts with lanterns at the edges.
 - Edges must always keep the 3 lanes readable.
 
-## 4. Obstacles (target: reference/obstacles.png)
+## 4. Obstacles (see obstacles.png)
 Distinguishable by SHAPE, not only color:
 - Low wooden fence with hay bale → jump.
-- Tall stone wall with stacked crates → change lane.
+- Tall stone wall with crates → change lane.
 - Hay wagon, long → change lane.
 - Broken bridge gap → jump.
 - Every pattern must be solvable.
 
-## 5. Collectibles (target: reference/collectibles.png)
+## 5. Collectibles (see collectibles.png)
 | Visual | Internal id | Points | Behavior |
 |---|---|---|---|
 | Blueberry | coin | 1 | Spins and bobs |
@@ -43,9 +44,9 @@ Distinguishable by SHAPE, not only color:
 
 ## 6. Biomes (season journey by distance)
 Each is a `BiomeConfig` data object (palette, fog, lights, sky, prop set), not separate code paths:
-1. Spring Village (target: reference/gameplay.png)
-2. Autumn Harvest (target: reference/env-harvest.png)
-3. Winter Village at dusk (target: reference/env-winter.png)
+1. Spring Village (gameplay.png)
+2. Autumn Harvest (env-harvest.png)
+3. Winter Village at dusk (env-winter.png)
 
 - Shared props (cottages, pines, fences, bridges) are recolored per biome by palette.
 - Biome-specific props are added.
@@ -55,21 +56,18 @@ Each is a `BiomeConfig` data object (palette, fog, lights, sky, prop set), not s
 - Pattern complexity unlocks by distance.
 - Every pattern must be solvable.
 
-## 8. Screens (target: reference/ui-kit.png)
+## 8. Screens (see ui-kit.png)
 - Main menu: live 3D scene behind it.
 - HUD, pause, game over.
 - Shop/Stats: disabled, "Coming soon".
 - UI style: wooden plank / parchment.
 
-## 9. Other visual targets
-- reference/character.png, character-poses.png, logo.png, app-icon.png.
-
-## 10. style-ref.jpg (private mood reference)
-- Private mood reference from a commercial game only.
+## 9. style-ref.jpg (private mood reference)
+- Private mood reference only.
 - Never copy its signs, text, or building designs.
-- Never commit or ship it. Listed in `.gitignore`.
+- Never ship it.
 
-## 11. Voxel scale table (goes in config/voxel.ts later)
+## 10. Voxel scale table (goes in config/voxel.ts)
 - 1 voxel = 0.125 world units everywhere (distant layers may use 2x-4x voxels).
 - Lane width: 24 voxels (3.0 units).
 - Runner: 14 voxels tall.
@@ -80,46 +78,9 @@ Each is a `BiomeConfig` data object (palette, fog, lights, sky, prop set), not s
 - Blueberry: ~6 voxels across.
 - Cottage: 40–60 voxels wide.
 
-## 12. Palette (PROVISIONAL)
-Taken from the Gemini style block. To be verified against `/reference` once the images exist. Marked provisional in SPEC.md and in config/palette.ts later. Do not invent other values.
+## 11. Palette (goes in config/palette.ts)
+Extract hex values from /reference, name them per biome (grass, dirt, cobble, timber, roof, water, wood, stone, sky, horizon, etc.).
+Palette depends on /reference images existing; do not claim extraction before the images are present.
 
-**Spring Village**
-- grass: #4CC93A #2FA32F #1E7A2E
-- dirt: #8A5A3C #6B4230
-- cobblestone: #7A4B55 #5E3A45
-- timber (maroon): #8C3D5A
-- slate roof: #5B7FA6 #3E5C86
-- water: #2FA9F5 #6FD3FF
-- wood: #B36A3A
-- stone: #8C8A99
-- cream: #F2E6C8
-- gold: #FFC83D
-- hood red: #D9363E
-- skin: #F2B58A
-- near-black: #1B1230
-- sky top: #8EC5FF
-- horizon: #E9C4E8
-
-**Autumn Harvest (overrides / additions)**
-- wheat: #E8B84A #C98A2B
-- autumn leaves: #E4572E #F29E4C
-- barn red: #B23A3A
-- pumpkin: #F28C28
-- sky: warm orange-pink; horizon: peach
-
-**Winter Village (overrides / additions)**
-- snow: #FFFFFF #DCEBFF
-- ice: #BFEFFF
-- window glow: #FFC266
-- deep blue: #243B7A
-- sky: deep blue-violet; horizon: pale blue
-
-**Collectibles (proposal)**
-- blueberry: #3B4FD9 (crown #2A3799, highlight #8FA3F0)
-- strawberry: #E63946 (seed #FFD84D, leaf #3FA34D)
-- raspberry: #D6336C #FF6B9A
-- chamomile: petals #FFFFFF, center #FFC83D, glow #FFF3B0
-- sparkle: #FFD84D
-
-## 13. Ambient life (cheap, pooled)
+## 12. Ambient life (cheap, pooled)
 - Chimney smoke, fireflies, chickens wandering, bunting flags, water color shimmer, falling leaves (autumn), falling snow (winter).
