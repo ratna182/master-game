@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { parseVoxelModel } from '../voxel/model';
 import { buildModelGroup } from '../voxel/factory';
+import { PlayerView } from './player-viewer';
 
 const VOXEL_TEST_MODEL = `
 id: voxel-test
@@ -60,9 +61,11 @@ export class ModelViewer {
   private renderer: THREE.WebGLRenderer;
   private container: HTMLElement;
   private group: THREE.Group | null = null;
+  private playerView: PlayerView | null = null;
   private turntableAngle = 0;
   private paused = false;
   private rafId: number | null = null;
+  private lastFrameTime = performance.now();
 
   private backgroundColor: THREE.Color = new THREE.Color(0x1a1a2e);
 
@@ -99,9 +102,17 @@ export class ModelViewer {
 
     if (viewerId === 'voxel-test') {
       this.setupVoxelTest();
+    } else if (viewerId === 'player') {
+      this.playerView = new PlayerView(this.scene, this.container);
     } else {
       this.setupDefaultCube();
     }
+
+    // Dev-only hook so the scene can be inspected from the console.
+    (window as unknown as { __viewerScene?: THREE.Scene }).__viewerScene = this.scene;
+    (window as unknown as { __viewerCamera?: THREE.Camera }).__viewerCamera = this.camera;
+    (window as unknown as { __viewerRenderer?: THREE.WebGLRenderer }).__viewerRenderer =
+      this.renderer;
 
     this.animate();
   }
@@ -229,7 +240,16 @@ export class ModelViewer {
   }
 
   private animate = (): void => {
-    if (!this.paused) {
+    const now = performance.now();
+    const deltaSeconds = Math.min(0.1, (now - this.lastFrameTime) / 1000);
+    this.lastFrameTime = now;
+
+    if (this.playerView !== null) {
+      // Player mode: front-facing camera to match the reference turnaround.
+      this.playerView.update(deltaSeconds);
+      this.camera.position.set(0, 1.4, 4.5);
+      this.camera.lookAt(0, 0.9, 0);
+    } else if (!this.paused) {
       this.turntableAngle += 0.01;
       const radius = 10;
       this.camera.position.x = Math.sin(this.turntableAngle) * radius;
@@ -254,6 +274,9 @@ export class ModelViewer {
   dispose(): void {
     if (this.rafId !== null) {
       cancelAnimationFrame(this.rafId);
+    }
+    if (this.playerView !== null) {
+      this.playerView.dispose();
     }
     this.renderer.dispose();
   }

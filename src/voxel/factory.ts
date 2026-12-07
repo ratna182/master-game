@@ -20,11 +20,28 @@ function buildPartMesh(
   partName: string,
   meshed: MeshedPart,
   material: THREE.Material,
-  emissiveMaterial: THREE.Material
+  emissiveMaterial: THREE.Material,
+  pivot: [number, number, number],
+  offset: [number, number, number]
 ): PartMesh {
+  // Bake the pivot into the geometry so the Object3D origin is the rotation
+  // centre. Positions are in voxel units; scale handles world conversion.
+  const px = pivot[0];
+  const py = pivot[1];
+  const pz = pivot[2];
+  meshed.geometry.translate(-px, -py, -pz);
+  if (meshed.emissiveGeometry !== null) {
+    meshed.emissiveGeometry.translate(-px, -py, -pz);
+  }
+
   const mesh = new THREE.Mesh(meshed.geometry, material);
   mesh.name = partName;
   mesh.scale.set(VOXEL_SIZE, VOXEL_SIZE, VOXEL_SIZE);
+  mesh.position.set(
+    (offset[0] + px) * VOXEL_SIZE,
+    (offset[1] + py) * VOXEL_SIZE,
+    (offset[2] + pz) * VOXEL_SIZE
+  );
   mesh.castShadow = false;
   mesh.receiveShadow = false;
 
@@ -33,6 +50,11 @@ function buildPartMesh(
     emissiveMesh = new THREE.Mesh(meshed.emissiveGeometry, emissiveMaterial);
     emissiveMesh.name = `${partName}-emissive`;
     emissiveMesh.scale.set(VOXEL_SIZE, VOXEL_SIZE, VOXEL_SIZE);
+    emissiveMesh.position.set(
+      (offset[0] + px) * VOXEL_SIZE,
+      (offset[1] + py) * VOXEL_SIZE,
+      (offset[2] + pz) * VOXEL_SIZE
+    );
     emissiveMesh.castShadow = false;
     emissiveMesh.receiveShadow = false;
   }
@@ -61,14 +83,9 @@ export function buildModelGroup(model: VoxelModelDef): THREE.Group {
 
   for (const meshed of meshedParts) {
     const partDef = model.parts.find((p) => p.name === meshed.name);
-    const partMesh = buildPartMesh(meshed.name, meshed, material, emissiveMaterial);
-
-    if (partDef !== undefined) {
-      partMesh.mesh.position.set(partDef.offset[0], partDef.offset[1], partDef.offset[2]);
-      if (partMesh.emissiveMesh !== null) {
-        partMesh.emissiveMesh.position.set(partDef.offset[0], partDef.offset[1], partDef.offset[2]);
-      }
-    }
+    const pivot: [number, number, number] = partDef?.pivot ?? [0, 0, 0];
+    const offset: [number, number, number] = partDef?.offset ?? [0, 0, 0];
+    const partMesh = buildPartMesh(meshed.name, meshed, material, emissiveMaterial, pivot, offset);
 
     group.add(partMesh.mesh);
     if (partMesh.emissiveMesh !== null) {
