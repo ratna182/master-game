@@ -1,6 +1,6 @@
 # AGENTS.md — Village Run
 
-Panduan non-negoosiabel untuk agen dan pengembang. Dikeluarkan dari SPEC.md.
+Non-negotiable rules for agents and developers. Dikeluarkan dari SPEC.md.
 
 ## 1. Bahasa dan tool
 - TypeScript strict (`strict: true`). Tidak ada `any` di mana-mana.
@@ -9,7 +9,7 @@ Panduan non-negoosiabel untuk agen dan pengembang. Dikeluarkan dari SPEC.md.
 - Satu modul per concern. Maksimal 300 baris per file. Tidak ada angka ajaib (magic numbers) di luar `config/`.
 
 ## 2. Engine dan rendering
-- Hanya Three.js. Tidak ada engine fisika (gunakan lane-space AABB untuk detektif tabrakan).
+- Hanya Three.js. Tidak ada engine fisika (gunakan lane-space AABB untuk deteksi tabrakan).
 - Tidak ada post-processing.
 - Tidak ada bayangan realtime (gunakan blob shadow).
 - Cahaya: hemisphere + satu directional, cahaya hangat alami saja (tidak ada neon), warna kabut = warna horizon bioma saat ini.
@@ -50,7 +50,13 @@ Panduan non-negoosiabel untuk agen dan pengembang. Dikeluarkan dari SPEC.md.
 - `?viewer=<id>`: model viewer.
 - Semua alat dikecualikan dari produksi atau disembunyikan.
 
-## 9. Struktur folder
+## 9. Docs
+- docs/PERF.md, docs/VISUAL.md, docs/FIDELITY.md ditulis oleh sesi-sesi berikutnya dari nol. Tidak menyalin isi dari proyek lain.
+
+## 10. Disiplin kerja
+- Jangan pernah mengklaim telah memverifikasi sesuatu yang tidak dapat diverifikasi (perangkat nyata, gambar yang tidak dapat dilihat). Katakan secara eksplisit.
+
+## 11. Struktur folder
 - `core/` — loop, timestep, input, state machine.
 - `voxel/` — data model, mesh builder, culling, AO.
 - `world/` — jalur, biome, prop, chunk.

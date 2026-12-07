@@ -1,6 +1,6 @@
 # ARCHITECTURE — Village Run
 
-Satu halaman: tanggung jawab modul, aliran data, dan folder.
+Satu halaman: folder, tanggung jawab modul, dan aliran data.
 
 ## Folder dan tanggung jawab
 
@@ -10,7 +10,7 @@ Satu halaman: tanggung jawab modul, aliran data, dan folder.
 | `voxel/` | Model data voxel (grid bertingkat terindeks palet), mesh builder, hidden-face culling, ambient occlusion per-vertex. |
 | `world/` | Jalur 3 jalur, BiomeConfig, prop, chunk, pemuatan dan pemadamkan chunk. |
 | `entities/` | Pelari, halangan, kolektibel (entitas dalam ruang jalur). |
-| `systems/` | Gerakan, tabrakan lane-space AABB, spawn pola, difficulty (kecepatan 14->32). |
+| `systems/` | Gerakan, tabrakan lane-space AABB, spawn pola, difficulty (kecepatan 14 → 32). |
 | `ui/` | Overlay DOM: menu, HUD, pause, game over. Font offline, safe-area, sentuh 48px. |
 | `audio/` | Suara (opsional). |
 | `config/` | voxel.ts (skala), palette.ts (palet per bioma), biome config, difficulty. |
@@ -25,7 +25,7 @@ Satu halaman: tanggung jawab modul, aliran data, dan folder.
 - Cahaya: hemisphere + satu directional, hangat alami, tidak ada bayangan realtime (blob shadow), kabut = warna horizon bioma, tidak ada post-processing.
 
 ## Aliran data
-1. `core/` menempatkan state machine dan loop. Setiap tick (1/60): input -> `systems/` (gerakan, spawn, difficulty) -> tabrakan AABB -> update `entities/`.
+1. `core/` menempatkan state machine dan loop. Setiap tick (1/60): input → `systems/` (gerakan, spawn, difficulty) → tabrakan AABB → update `entities/`.
 2. `world/` menyediakan chunk dan prop untuk `entities/` dan `voxel/`.
 3. `voxel/` membangun mesh dari data palet, kemudian Three.js merender.
 4. `ui/` membaca state game dari `core/` dan menggambar overlay DOM.
