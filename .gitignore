@@ -1,0 +1,9 @@
+build/
+shots/
+assets-src/
+.godot/
+*.apk
+*.aab
+android/build/
+reference/style-ref.jpg
+*.rar
