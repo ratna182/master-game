@@ -1,0 +1,3 @@
+# SPEC
+
+Project specification placeholder.

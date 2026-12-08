@@ -1,0 +1,6 @@
+[gd_scene load_steps=3 format=3 uid="eyJ0eXBlIjoiU2l0bWUAQyIgJXZlciI6Mywic3VicyI6eyJpZCI6bnVsbH19Cg=="]
+
+[ext_resource path="res://scripts/core/viewer.gd" type="Script" id="1"]
+
+[node name="Viewer" type="Node3D"]
+script = ExtResource("1")
